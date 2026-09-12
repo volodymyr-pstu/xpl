@@ -5,16 +5,14 @@ import local.core.type.Type;
 public class VariableDefinitionNode extends StatementNode {
 
     private final boolean isConst;
-    private final String name;
+    private final IdentifierNode name;
     private final Type type;
     private final ExpressionNode expression;
 
-    public VariableDefinitionNode(
-            boolean isConst,
-            String name,
-            Type type,
-            ExpressionNode expression
-    ) {
+    public VariableDefinitionNode(boolean isConst,
+                                  IdentifierNode name,
+                                  Type type,
+                                  ExpressionNode expression) {
         this.isConst = isConst;
         this.name = name;
         this.type = type;
@@ -25,7 +23,7 @@ public class VariableDefinitionNode extends StatementNode {
         return isConst;
     }
 
-    public String getName() {
+    public IdentifierNode getName() {
         return name;
     }
 

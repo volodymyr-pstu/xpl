@@ -1,0 +1,4 @@
+package local.core.ast;
+
+public abstract class Node {
+}

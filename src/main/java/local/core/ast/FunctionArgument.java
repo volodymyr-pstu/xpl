@@ -4,15 +4,15 @@ import local.core.type.Type;
 
 public class FunctionArgument {
 
-    private final String name;
+    private final IdentifierNode name;
     private final Type type;
 
-    public FunctionArgument(String name, Type type) {
+    public FunctionArgument(IdentifierNode name, Type type) {
         this.name = name;
         this.type = type;
     }
 
-    public String getName() {
+    public IdentifierNode getName() {
         return name;
     }
 

@@ -1,4 +1,4 @@
 package local.core.ast;
 
-public abstract class StatementNode extends BaseNode {
+public abstract class StatementNode extends Node {
 }

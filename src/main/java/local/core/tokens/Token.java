@@ -1,4 +1,4 @@
-package local.tokens;
+package local.core.tokens;
 
 import java.util.Objects;
 
@@ -44,4 +44,8 @@ public class Token {
         return Objects.hash(kind, value);
     }
 
+    @Override
+    public String toString() {
+        return "<" + kind.name() + "," + value + ">";
+    }
 }

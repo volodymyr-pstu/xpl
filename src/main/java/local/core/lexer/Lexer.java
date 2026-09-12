@@ -1,7 +1,7 @@
 package local.core.lexer;
 
-import local.tokens.Token;
-import local.tokens.TokenType;
+import local.core.tokens.Token;
+import local.core.tokens.TokenType;
 
 import java.util.HashMap;
 import java.util.LinkedList;
@@ -45,6 +45,9 @@ public class Lexer {
         reservedKeywords.put("any", new Token(TokenType.ANY));
         reservedKeywords.put("nullable", new Token(TokenType.NULLABLE));
         reservedKeywords.put("nothing", new Token(TokenType.NOTHING));
+        reservedKeywords.put("break", new Token(TokenType.BREAK));
+        reservedKeywords.put("continue", new Token(TokenType.CONTINUE));
+        reservedKeywords.put("new", new Token(TokenType.NEW));
     }
 
     public List<Token> getTokens() throws LexerException {
@@ -52,7 +55,7 @@ public class Lexer {
 
         while (!isEnd()) {
             if (isCurrentCharDigit()) {
-                StringBuilder lexeme = new StringBuilder();
+                final StringBuilder lexeme = new StringBuilder();
 
                 do {
                     lexeme.append(getCurrentChar());
@@ -82,20 +85,19 @@ public class Lexer {
                     }
                 }
             } else if ((isCurrentCharLetter()) || (isCurrentCharUnderscore())) {
-                StringBuilder lexeme = new StringBuilder();
+                final StringBuilder lexeme = new StringBuilder();
 
                 do {
                     lexeme.append(getCurrentChar());
                     moveToNextChar();
                 } while (isCurrentCharLetterOrDigit() || isCurrentCharUnderscore());
 
-                String strLexeme = lexeme.toString();
+                final String strLexeme = lexeme.toString();
                 if (reservedKeywords.containsKey(strLexeme)) {
                     tokens.add(reservedKeywords.get(strLexeme));
                 } else {
                     if (strLexeme.length() <= MAX_LENGTH_ID) {
-                        Token token = new Token(TokenType.ID, strLexeme);
-                        tokens.add(token);
+                        tokens.add(new Token(TokenType.ID, strLexeme));
                     } else {
                         throw createLexerException("Too long identifier (max size " + MAX_LENGTH_ID + " symbols)");
                     }
@@ -126,7 +128,7 @@ public class Lexer {
                     moveToNextChar();
                 } else if (isCurrentChar('#')) {
                     moveToNextChar();
-                    StringBuilder lexeme = new StringBuilder();
+                    final StringBuilder lexeme = new StringBuilder();
                     do {
                         if (isCurrentChar('#')) {
                             moveToNextChar();
@@ -238,7 +240,7 @@ public class Lexer {
                 tokens.add(new Token(TokenType.COMMA));
                 moveToNextChar();
             } else if (isCurrentChar('"')) {
-                StringBuilder str = new StringBuilder();
+                final StringBuilder str = new StringBuilder();
 
                 moveToNextChar();
 

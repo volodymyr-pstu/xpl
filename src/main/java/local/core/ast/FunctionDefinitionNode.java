@@ -6,12 +6,12 @@ import java.util.List;
 
 public class FunctionDefinitionNode extends StatementNode {
 
-    private final String name;
+    private final IdentifierNode name;
     private final List<FunctionArgument> arguments;
     private final Type returnType;
     private final List<StatementNode> statements;
 
-    public FunctionDefinitionNode(String name,
+    public FunctionDefinitionNode(IdentifierNode name,
                                   List<FunctionArgument> arguments,
                                   Type returnType,
                                   List<StatementNode> statements) {
@@ -21,7 +21,7 @@ public class FunctionDefinitionNode extends StatementNode {
         this.statements = statements;
     }
 
-    public String getName() {
+    public IdentifierNode getName() {
         return name;
     }
 

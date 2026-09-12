@@ -3,12 +3,16 @@ package local.core.ast;
 import java.util.LinkedList;
 import java.util.List;
 
-public class ProgramNode extends BaseNode {
+public class ProgramNode extends Node {
 
-    private final List<StatementNode> statementNodes = new LinkedList<>();
+    private final List<StatementNode> statements = new LinkedList<>();
 
     public void addStatement(StatementNode statementNode) {
-        statementNodes.add(statementNode);
+        statements.add(statementNode);
+    }
+
+    public List<StatementNode> getStatements() {
+        return statements;
     }
 
 }

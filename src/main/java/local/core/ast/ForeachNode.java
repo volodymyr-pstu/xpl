@@ -2,15 +2,15 @@ package local.core.ast;
 
 public class ForeachNode extends StatementNode {
 
-    private final String itemName;
+    private final IdentifierNode itemName;
     private final ExpressionNode arrayExpression;
 
-    public  ForeachNode(String itemName, ExpressionNode arrayExpression) {
+    public  ForeachNode(IdentifierNode itemName, ExpressionNode arrayExpression) {
         this.itemName = itemName;
         this.arrayExpression = arrayExpression;
     }
 
-    public String getItemName() {
+    public IdentifierNode getItemName() {
         return itemName;
     }
 

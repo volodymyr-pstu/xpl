@@ -5,18 +5,37 @@ import local.core.lexer.Lexer;
 import local.core.lexer.LexerException;
 import local.core.parser.Parser;
 import local.core.parser.ParserException;
-import local.tokens.Token;
+import local.core.tokens.Token;
+import local.plugins.PluginExample;
+import local.utils.FilesReader;
 
+import java.io.IOException;
 import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
         try {
-            final Lexer lexer = new Lexer("while (true) var x: number = 1;");
+            if (args.length == 0) {
+                System.err.println("File not found");
+                return;
+            }
+
+            final FilesReader reader = new FilesReader();
+            final String content = reader.readFile(args[0]);
+
+            if (content.isBlank()) {
+                System.err.println("File does not have content");
+                return;
+            }
+
+            final Lexer lexer = new Lexer(content);
             final List<Token> tokens = lexer.getTokens();
-            Parser parser = new Parser();
-            ProgramNode programNode = parser.parse(tokens);
+            final Parser parser = new Parser();
+            parser.register(new PluginExample());
+            final ProgramNode program = parser.parse(tokens);
             System.out.println();
+        } catch (IOException e) {
+            System.err.println("File exception: " + e.getMessage());
         } catch (LexerException e) {
             System.err.println("Lexer exception: " + e.getMessage());
         } catch (ParserException e) {

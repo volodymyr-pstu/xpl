@@ -1,4 +1,4 @@
-package local.tokens;
+package local.core.tokens;
 
 public enum TokenType {
 
@@ -38,8 +38,6 @@ public enum TokenType {
     OR,
     STRING_LITERAL,
     NUMBER_LITERAL,
-    ARRAY_LITERAL,
-    STRUCT_LITERAL,
     TRUE,
     FALSE,
     PERIOD,
@@ -60,6 +58,9 @@ public enum TokenType {
     IS,
     NULLABLE,
     NOTHING,
+    BREAK,
+    CONTINUE,
+    NEW,
     EOF
 
 }

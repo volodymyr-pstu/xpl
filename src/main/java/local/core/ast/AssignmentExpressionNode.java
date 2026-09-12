@@ -2,8 +2,8 @@ package local.core.ast;
 
 public class AssignmentExpressionNode extends ExpressionNode {
 
-    private final  ExpressionNode leftExpression;
-    private final  ExpressionNode rightExpression;
+    private final ExpressionNode leftExpression;
+    private final ExpressionNode rightExpression;
 
     public AssignmentExpressionNode(ExpressionNode leftExpression, ExpressionNode rightExpression) {
         this.leftExpression = leftExpression;
