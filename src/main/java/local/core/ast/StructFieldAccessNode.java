@@ -5,9 +5,9 @@ import local.core.visitors.BaseVisitor;
 public class StructFieldAccessNode extends ExpressionNode {
 
     private final ExpressionNode struct;
-    private final ExpressionNode field;
+    private final IdentifierNode field;
 
-    public StructFieldAccessNode(ExpressionNode struct, ExpressionNode field) {
+    public StructFieldAccessNode(ExpressionNode struct, IdentifierNode field) {
         this.struct = struct;
         this.field = field;
     }
@@ -16,7 +16,7 @@ public class StructFieldAccessNode extends ExpressionNode {
         return struct;
     }
 
-    public ExpressionNode getField() {
+    public IdentifierNode getField() {
         return field;
     }
 

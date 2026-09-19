@@ -342,7 +342,7 @@ public class Parser {
                     expression = new ArrayAccessNode(expression, index);
                 } else {
                     moveToNextToken();
-                    ExpressionNode id = new IdentifierNode(match(TokenType.ID).getValue());
+                    IdentifierNode id = new IdentifierNode(match(TokenType.ID).getValue());
                     expression = new StructFieldAccessNode(expression, id);
                 }
             } while ((isCurrentToken(TokenType.L_SQUARE_BRACKET)) || (isCurrentToken(TokenType.PERIOD)));
