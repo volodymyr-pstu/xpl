@@ -20,7 +20,6 @@ public enum TokenType {
     IF,
     ELSE,
     WHILE,
-    FOREACH,
     IN,
     PLUS,
     MINUS,

@@ -1,6 +1,7 @@
 package local.core.ast;
 
 import local.core.type.Type;
+import local.core.visitors.BaseVisitor;
 
 public class VariableDefinitionNode extends StatementNode {
 
@@ -33,6 +34,11 @@ public class VariableDefinitionNode extends StatementNode {
 
     public ExpressionNode getExpression() {
         return expression;
+    }
+
+    @Override
+    public void visit(BaseVisitor visitor) {
+        visitor.visit(this);
     }
 
 }

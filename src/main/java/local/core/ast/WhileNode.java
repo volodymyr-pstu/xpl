@@ -1,5 +1,7 @@
 package local.core.ast;
 
+import local.core.visitors.BaseVisitor;
+
 public class WhileNode extends StatementNode {
 
     private final ExpressionNode condition;
@@ -16,6 +18,11 @@ public class WhileNode extends StatementNode {
 
     public StatementNode getStatement() {
         return statement;
+    }
+
+    @Override
+    public void visit(BaseVisitor visitor) {
+        visitor.visit(this);
     }
 
 }

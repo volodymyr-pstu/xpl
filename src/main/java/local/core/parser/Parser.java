@@ -44,8 +44,6 @@ public class Parser {
             return parseIf();
         } else if (isCurrentToken(TokenType.WHILE)) {
             return parseWhile();
-        } else if (isCurrentToken(TokenType.FOREACH)) {
-            return parseForeach();
         } else if (isCurrentToken(TokenType.L_BRACE)) {
             return parseBlock();
         } else if (isCurrentToken(TokenType.RETURN)) {
@@ -162,16 +160,6 @@ public class Parser {
         return new WhileNode(condition, statement);
     }
 
-    private ForeachNode parseForeach() throws ParserException {
-        match(TokenType.FOREACH);
-        match(TokenType.L_PARENTHESE);
-        final IdentifierNode id = new IdentifierNode(match(TokenType.ID).getValue());
-        match(TokenType.COLON);
-        final ExpressionNode expression = parseAssignmentExpression();
-        match(TokenType.R_PARENTHESE);
-        return new ForeachNode(id, expression);
-    }
-
     private BlockNode parseBlock() throws ParserException {
         final List<StatementNode> statements = new ArrayList<>();
         match(TokenType.L_BRACE);
@@ -221,7 +209,7 @@ public class Parser {
             final ExpressionNode thenStatement = parseTernaryExpression();
             match(TokenType.COLON);
             final ExpressionNode elseStatement = parseTernaryExpression();
-            return new TernaryNode(condition, thenStatement, elseStatement);
+            return new TernaryOperatorNode(condition, thenStatement, elseStatement);
         }
         return condition;
     }
@@ -338,7 +326,7 @@ public class Parser {
                 }
             }
             moveToNextToken();
-            return new CallExpression(expression, expressions);
+            return new CallNode(expression, expressions);
         }
         return expression;
     }

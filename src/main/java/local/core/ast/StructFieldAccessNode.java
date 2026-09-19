@@ -1,5 +1,7 @@
 package local.core.ast;
 
+import local.core.visitors.BaseVisitor;
+
 public class StructFieldAccessNode extends ExpressionNode {
 
     private final ExpressionNode struct;
@@ -16,6 +18,11 @@ public class StructFieldAccessNode extends ExpressionNode {
 
     public ExpressionNode getField() {
         return field;
+    }
+
+    @Override
+    public void visit(BaseVisitor visitor) {
+        visitor.visit(this);
     }
 
 }

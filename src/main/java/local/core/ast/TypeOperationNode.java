@@ -1,6 +1,7 @@
 package local.core.ast;
 
 import local.core.type.Type;
+import local.core.visitors.BaseVisitor;
 
 public class TypeOperationNode extends ExpressionNode {
 
@@ -24,6 +25,11 @@ public class TypeOperationNode extends ExpressionNode {
 
     public Type getType() {
         return type;
+    }
+
+    @Override
+    public void visit(BaseVisitor visitor) {
+        visitor.visit(this);
     }
 
 }

@@ -5,7 +5,9 @@ import local.core.lexer.Lexer;
 import local.core.lexer.LexerException;
 import local.core.parser.Parser;
 import local.core.parser.ParserException;
+import local.core.scopes.GlobalScope;
 import local.core.tokens.Token;
+import local.core.visitors.SymbolTablePopulatingAndResolvingVisitor;
 import local.plugins.PluginExample;
 import local.utils.FilesReader;
 
@@ -33,6 +35,9 @@ public class Main {
             final Parser parser = new Parser();
             parser.register(new PluginExample());
             final ProgramNode program = parser.parse(tokens);
+            final GlobalScope globalScope = new GlobalScope();
+            final SymbolTablePopulatingAndResolvingVisitor symbolTablePopulatingAndResolvingVisitor = new SymbolTablePopulatingAndResolvingVisitor(globalScope);
+            program.visit(symbolTablePopulatingAndResolvingVisitor);
             System.out.println();
         } catch (IOException e) {
             System.err.println("File exception: " + e.getMessage());

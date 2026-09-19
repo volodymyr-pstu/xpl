@@ -1,5 +1,7 @@
 package local.core.ast;
 
+import local.core.visitors.BaseVisitor;
+
 public class StringLiteralNode extends ExpressionNode {
 
     private final String value;
@@ -10,6 +12,11 @@ public class StringLiteralNode extends ExpressionNode {
 
     public String getValue() {
         return value;
+    }
+
+    @Override
+    public void visit(BaseVisitor visitor) {
+        visitor.visit(this);
     }
 
 }

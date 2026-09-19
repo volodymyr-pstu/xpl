@@ -1,5 +1,7 @@
 package local.core.ast;
 
+import local.core.visitors.BaseVisitor;
+
 public class AssignmentStatementNode extends StatementNode {
 
     private final ExpressionNode expression;
@@ -10,6 +12,11 @@ public class AssignmentStatementNode extends StatementNode {
 
     public ExpressionNode getExpression() {
         return expression;
+    }
+
+    @Override
+    public void visit(BaseVisitor visitor) {
+        visitor.visit(this);
     }
 
 }

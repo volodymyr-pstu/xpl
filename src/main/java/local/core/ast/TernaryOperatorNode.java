@@ -1,12 +1,14 @@
 package local.core.ast;
 
-public class TernaryNode extends ExpressionNode {
+import local.core.visitors.BaseVisitor;
+
+public class TernaryOperatorNode extends ExpressionNode {
 
     private final ExpressionNode condition;
     private final ExpressionNode thenExpression;
     private final ExpressionNode elseExpression;
 
-    public TernaryNode(ExpressionNode condition, ExpressionNode thenExpression, ExpressionNode elseExpression) {
+    public TernaryOperatorNode(ExpressionNode condition, ExpressionNode thenExpression, ExpressionNode elseExpression) {
         this.condition = condition;
         this.thenExpression = thenExpression;
         this.elseExpression = elseExpression;
@@ -22,6 +24,11 @@ public class TernaryNode extends ExpressionNode {
 
     public ExpressionNode getElseExpression() {
         return elseExpression;
+    }
+
+    @Override
+    public void visit(BaseVisitor visitor) {
+        visitor.visit(this);
     }
 
 }

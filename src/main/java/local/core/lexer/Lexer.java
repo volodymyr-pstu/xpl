@@ -29,7 +29,6 @@ public class Lexer {
         reservedKeywords.put("for", new Token(TokenType.FOR));
         reservedKeywords.put("if", new Token(TokenType.IF));
         reservedKeywords.put("while", new Token(TokenType.WHILE));
-        reservedKeywords.put("foreach", new Token(TokenType.FOREACH));
         reservedKeywords.put("return", new Token(TokenType.RETURN));
         reservedKeywords.put("is", new Token(TokenType.IS));
         reservedKeywords.put("as", new Token(TokenType.AS));

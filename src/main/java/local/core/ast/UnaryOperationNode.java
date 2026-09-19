@@ -1,5 +1,7 @@
 package local.core.ast;
 
+import local.core.visitors.BaseVisitor;
+
 public class UnaryOperationNode extends ExpressionNode {
 
     private final UnaryOperator operator;
@@ -16,6 +18,11 @@ public class UnaryOperationNode extends ExpressionNode {
 
     public ExpressionNode getExpression() {
         return expression;
+    }
+
+    @Override
+    public void visit(BaseVisitor visitor) {
+        visitor.visit(this);
     }
 
 }

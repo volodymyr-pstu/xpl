@@ -1,5 +1,7 @@
 package local.core.ast;
 
+import local.core.visitors.BaseVisitor;
+
 import java.util.List;
 
 public class BlockNode extends StatementNode {
@@ -12,6 +14,11 @@ public class BlockNode extends StatementNode {
 
     public List<StatementNode> getStatements() {
         return statements;
+    }
+
+    @Override
+    public void visit(BaseVisitor visitor) {
+        visitor.visit(this);
     }
 
 }

@@ -1,5 +1,7 @@
 package local.core.ast;
 
+import local.core.visitors.BaseVisitor;
+
 public class IfNode extends StatementNode {
 
     private final ExpressionNode condition;
@@ -22,6 +24,11 @@ public class IfNode extends StatementNode {
 
     public StatementNode getElseStatement() {
         return elseStatement;
+    }
+
+    @Override
+    public void visit(BaseVisitor visitor) {
+        visitor.visit(this);
     }
 
 }

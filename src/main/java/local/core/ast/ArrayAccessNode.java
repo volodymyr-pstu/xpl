@@ -1,5 +1,7 @@
 package local.core.ast;
 
+import local.core.visitors.BaseVisitor;
+
 public class ArrayAccessNode extends ExpressionNode {
 
     private final ExpressionNode array;
@@ -16,6 +18,11 @@ public class ArrayAccessNode extends ExpressionNode {
 
     public ExpressionNode getIndex() {
         return index;
+    }
+
+    @Override
+    public void visit(BaseVisitor visitor) {
+        visitor.visit(this);
     }
 
 }
