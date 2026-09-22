@@ -1,5 +1,7 @@
 package local.core.ast;
 
+import local.core.type.Type;
+import local.core.visitors.BaseTypeVisitor;
 import local.core.visitors.BaseVisitor;
 
 public class BinaryOperationNode extends ExpressionNode {
@@ -29,6 +31,48 @@ public class BinaryOperationNode extends ExpressionNode {
     @Override
     public void visit(BaseVisitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public Type visit(BaseTypeVisitor visitor) {
+        return visitor.visit(this);
+    }
+
+    @Override
+    public String toString() {
+        return leftExpression + " " + getOperatorAsString() + " " + rightExpression;
+    }
+
+    private String getOperatorAsString() {
+        switch (operator) {
+            case ADD:
+                return "+";
+            case SUB:
+                return "-";
+            case MUL:
+                return "*";
+            case DIV:
+                return "/";
+            case MOD:
+                return "%";
+            case LESS:
+                return "<";
+            case LESS_EQ:
+                return "<=";
+            case GREATER:
+                return ">";
+            case GREATER_EQ:
+                return ">=";
+            case EQ:
+                return "==";
+            case NOT_EQ:
+                return "!=";
+            case AND:
+                return "&&";
+            case OR:
+                return "||";
+        }
+        return "";
     }
 
 }

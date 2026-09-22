@@ -6,4 +6,9 @@ public class NumberType extends Type {
         super(TypeId.NUMBER);
     }
 
+    @Override
+    public String toString() {
+        return "number";
+    }
+
 }

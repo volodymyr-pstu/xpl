@@ -3,6 +3,7 @@ package local.core.ast;
 import local.core.scopes.LocalScope;
 import local.core.scopes.Symbol;
 import local.core.type.Type;
+import local.core.visitors.BaseTypeVisitor;
 import local.core.visitors.BaseVisitor;
 
 import java.util.List;
@@ -80,6 +81,11 @@ public class DslFunctionDefinitionNode extends StatementNode {
     @Override
     public void visit(BaseVisitor visitor) {
         visitor.visit(this);
+    }
+
+    @Override
+    public Type visit(BaseTypeVisitor visitor) {
+        return visitor.visit(this);
     }
 
 }

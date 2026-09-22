@@ -8,6 +8,7 @@ import local.core.parser.ParserException;
 import local.core.scopes.GlobalScope;
 import local.core.tokens.Token;
 import local.core.visitors.SymbolTablePopulatingAndResolvingVisitor;
+import local.core.visitors.TypeCheckerVisitor;
 import local.plugins.PluginExample;
 import local.utils.FilesReader;
 
@@ -38,6 +39,8 @@ public class Main {
             final GlobalScope globalScope = new GlobalScope();
             final SymbolTablePopulatingAndResolvingVisitor symbolTablePopulatingAndResolvingVisitor = new SymbolTablePopulatingAndResolvingVisitor(globalScope);
             program.visit(symbolTablePopulatingAndResolvingVisitor);
+            final TypeCheckerVisitor typeCheckerVisitor = new TypeCheckerVisitor();
+            program.visit(typeCheckerVisitor);
             System.out.println();
         } catch (IOException e) {
             System.err.println("File exception: " + e.getMessage());
@@ -45,6 +48,8 @@ public class Main {
             System.err.println("Lexer exception: " + e.getMessage());
         } catch (ParserException e) {
             System.err.println("Parser exception: " + e.getMessage());
+        } catch (RuntimeException e) {
+            System.err.println("Runtime exception: " + e.getMessage());
         }
     }
 }

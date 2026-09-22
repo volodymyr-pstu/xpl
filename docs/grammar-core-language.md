@@ -65,7 +65,7 @@ NUMBER-LITERAL ::= NUMBER '.' { NUMBER }
 
 STRING-LITERAL ::= '"' { STRING-CHARACTER } '"'
 
-TYPE ::= ( string | number | boolean | array '<' ASSIGNMENT-EXPRESSION ',' TYPE '>' | struct '<' ( IDENTIFIER: TYPE { ',' IDENTIFIER: TYPE } ) | '*' '>' | any | nullable '<' TYPE '>' | void )
+TYPE ::= ( string | number | boolean | array '<' TYPE '>' | struct '<' ( IDENTIFIER: TYPE { ',' IDENTIFIER: TYPE } ) | '*' '>' | anytype | nullable '<' TYPE '>' | void )
 
 IDENTIFIER ::= ( _ | LETTER ) ( _ | LETTER | DIGIT )*
 

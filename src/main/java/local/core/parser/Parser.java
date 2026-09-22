@@ -294,7 +294,7 @@ public class Parser {
     }
 
     private ExpressionNode parseUnaryExpression() throws ParserException {
-        if ((isCurrentToken(TokenType.MINUS)) || (isCurrentToken(TokenType.EXCL_MARK))) {
+        if ((isCurrentToken(TokenType.MINUS)) || (isCurrentToken(TokenType.NOT))) {
             final UnaryOperator operator = isCurrentToken(TokenType.MINUS) ? UnaryOperator.NEG : UnaryOperator.NOT;
             moveToNextToken();
             return new UnaryOperationNode(operator, parseUnaryExpression());
@@ -391,11 +391,9 @@ public class Parser {
         if (isCurrentToken(TokenType.ARRAY)) {
             moveToNextToken();
             match(TokenType.LESS);
-            final ExpressionNode numberItems = parseAssignmentExpression();
-            match(TokenType.COMMA);
             final Type type = parseType();
             match(TokenType.GREATER);
-            return new ArrayType(numberItems, type);
+            return new ArrayType(type);
         }
 
         if (isCurrentToken(TokenType.STRUCT)) {
@@ -421,7 +419,7 @@ public class Parser {
             return new BooleanType();
         }
 
-        if (isCurrentToken(TokenType.ANY)) {
+        if (isCurrentToken(TokenType.ANYTYPE)) {
             moveToNextToken();
             return new AnyType();
         }

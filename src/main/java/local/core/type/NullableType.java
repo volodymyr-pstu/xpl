@@ -13,4 +13,9 @@ public class NullableType extends Type {
         return nullableType;
     }
 
+    @Override
+    public String toString() {
+        return "nullable<" + nullableType + ">";
+    }
+
 }

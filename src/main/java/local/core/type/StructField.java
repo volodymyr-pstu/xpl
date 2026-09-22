@@ -18,4 +18,9 @@ public class StructField {
         return type;
     }
 
+    @Override
+    public String toString() {
+        return name + ":" + type;
+    }
+
 }

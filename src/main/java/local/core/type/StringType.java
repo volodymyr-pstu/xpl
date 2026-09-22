@@ -6,4 +6,9 @@ public class StringType extends Type {
         super(TypeId.STRING);
     }
 
+    @Override
+    public String toString() {
+        return "string";
+    }
+
 }

@@ -6,4 +6,9 @@ public class VoidType extends Type {
         super(TypeId.VOID);
     }
 
+    @Override
+    public String toString() {
+        return "void";
+    }
+
 }

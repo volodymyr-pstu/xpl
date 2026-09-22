@@ -6,4 +6,9 @@ public class BooleanType extends Type {
         super(TypeId.BOOLEAN);
     }
 
+    @Override
+    public String toString() {
+        return "boolean";
+    }
+
 }

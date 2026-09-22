@@ -1,5 +1,7 @@
 package local.core.ast;
 
+import local.core.type.Type;
+import local.core.visitors.BaseTypeVisitor;
 import local.core.visitors.BaseVisitor;
 
 import java.util.LinkedList;
@@ -21,4 +23,10 @@ public class ProgramNode extends Node {
     public void visit(BaseVisitor visitor) {
         visitor.visit(this);
     }
+
+    @Override
+    public Type visit(BaseTypeVisitor visitor) {
+        return visitor.visit(this);
+    }
+
 }

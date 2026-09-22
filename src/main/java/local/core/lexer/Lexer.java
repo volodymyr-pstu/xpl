@@ -41,7 +41,7 @@ public class Lexer {
         reservedKeywords.put("boolean", new Token(TokenType.BOOLEAN));
         reservedKeywords.put("array", new Token(TokenType.ARRAY));
         reservedKeywords.put("struct", new Token(TokenType.STRUCT));
-        reservedKeywords.put("any", new Token(TokenType.ANY));
+        reservedKeywords.put("anytype", new Token(TokenType.ANYTYPE));
         reservedKeywords.put("nullable", new Token(TokenType.NULLABLE));
         reservedKeywords.put("nothing", new Token(TokenType.NOTHING));
         reservedKeywords.put("break", new Token(TokenType.BREAK));
@@ -222,9 +222,6 @@ public class Lexer {
                 moveToNextChar();
             } else if (isCurrentChar('%')) {
                 tokens.add(new Token(TokenType.MOD));
-                moveToNextChar();
-            } else if (isCurrentChar('!')) {
-                tokens.add(new Token(TokenType.EXCL_MARK));
                 moveToNextChar();
             } else if (isCurrentChar('[')) {
                 tokens.add(new Token(TokenType.L_SQUARE_BRACKET));
