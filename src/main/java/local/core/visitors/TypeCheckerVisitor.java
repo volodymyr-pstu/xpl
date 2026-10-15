@@ -9,21 +9,63 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
 
     @Override
     public Type visit(ArrayAccessNode node) {
-        return null;
+        Type type = node.getArray().visit(this);
+        if (type instanceof ArrayType) {
+            final ArrayType arrayType = (ArrayType) type;
+            return arrayType.getArrayType();
+        } else {
+            throw new RuntimeException(node.getArray() + " is not an array");
+        }
     }
 
     @Override
     public Type visit(AssignmentExpressionNode node) {
+        final Type leftExpressionType = node.getLeftExpression().visit(this);
+        final Type rightExpressionType = node.getLeftExpression().visit(this);
+        if (!checkAssignableTypes(leftExpressionType, rightExpressionType)) {
+            throw createTypeMismatchException(node, leftExpressionType, rightExpressionType);
+        }
         return null;
     }
 
     @Override
     public Type visit(AssignmentStatementNode node) {
-        return null;
+        return node.getExpression().visit(this);
     }
 
     @Override
     public Type visit(BinaryOperationNode node) {
+        final BinaryOperator operator = node.getOperator();
+
+        switch (operator) {
+            case ADD:
+            case SUB:
+            case MUL:
+            case DIV:
+            case MOD:
+            case LESS:
+            case LESS_EQ:
+            case GREATER:
+            case GREATER_EQ:
+            case EQ:
+            case NOT_EQ: {
+                final Type leftExpressionType = node.getLeftExpression().visit(this);
+                final Type rightExpressionType = node.getLeftExpression().visit(this);
+                if ((checkEqualityTypes(leftExpressionType, new NumberType())) &&
+                        (checkEqualityTypes(rightExpressionType, new NumberType()))) {
+                    return leftExpressionType;
+                }
+            } break;
+            case AND:
+            case OR: {
+                final Type leftExpressionType = node.getLeftExpression().visit(this);
+                final Type rightExpressionType = node.getLeftExpression().visit(this);
+                if ((checkEqualityTypes(leftExpressionType, new BooleanType())) &&
+                        (checkEqualityTypes(rightExpressionType, new BooleanType()))) {
+                    return leftExpressionType;
+                }
+            } break;
+        }
         return null;
     }
 
@@ -44,7 +86,7 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
 
     @Override
     public Type visit(CallNode node) {
-        return null;
+        return node.getCallee().visit(this);
     }
 
     @Override
@@ -108,7 +150,7 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
 
     @Override
     public Type visit(ReturnNode node) {
-        return null;
+        return node.getExpression().visit(this);
     }
 
     @Override
@@ -120,7 +162,7 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
     public Type visit(StructFieldAccessNode node) {
         Type type = node.getStruct().visit(this);
         if (type instanceof StructType) {
-            StructType structType = (StructType) type;
+            final StructType structType = (StructType) type;
             final String fieldName = node.getField().getName();
             if (structType.hasField(fieldName)) {
                 return structType.getField(fieldName).getType();
@@ -188,7 +230,11 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
     }
 
     private boolean checkAssignableTypes(Type leftType, Type rightType) {
-        if ((leftType.getTypeId() == TypeId.ANYTYPE) && (rightType.getTypeId() != TypeId.ANYTYPE)) {
+        if ((leftType == null) || (rightType == null)) {
+            throw new RuntimeException("Unknown type");
+        }
+
+        if (leftType.getTypeId() == TypeId.ANYTYPE) {
             return true;
         }
 
@@ -214,8 +260,7 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
             ((leftType.getTypeId() == TypeId.STRING) && (rightType.getTypeId() == TypeId.STRING)) ||
             ((leftType.getTypeId() == TypeId.NUMBER) && (rightType.getTypeId() == TypeId.NUMBER)) ||
             ((leftType.getTypeId() == TypeId.BOOLEAN) && (rightType.getTypeId() == TypeId.BOOLEAN)) ||
-            ((leftType.getTypeId() == TypeId.VOID) && (rightType.getTypeId() == TypeId.VOID)) ||
-            ((leftType.getTypeId() == TypeId.ANYTYPE) && (rightType.getTypeId() == TypeId.ANYTYPE))
+            ((leftType.getTypeId() == TypeId.VOID) && (rightType.getTypeId() == TypeId.VOID))
         ) {
             return true;
         }
@@ -223,22 +268,20 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
         if ((leftType.getTypeId() == TypeId.STRUCT) && (rightType.getTypeId() == TypeId.STRUCT)) {
             final StructType structTypeLeft = (StructType) leftType;
             final StructType structTypeRight = (StructType) rightType;
-            if (structTypeLeft.getFields().isEmpty()) {
+            final List<StructField> structTypeLeftFields = structTypeLeft.getFields();
+            final List<StructField> structTypeRightFields = structTypeRight.getFields();
+            if (structTypeLeftFields.size() == structTypeRightFields.size()) {
+                for (int i = 0; i < structTypeLeftFields.size(); i++) {
+                    StructField fieldLeft = structTypeLeftFields.get(i);
+                    StructField fieldRight = structTypeRightFields.get(i);
+                    boolean isValidField = ((fieldLeft.getName().equals(fieldRight.getName())) && (checkAssignableTypes(fieldLeft.getType(), fieldRight.getType())));
+                    if (!isValidField) {
+                        return false;
+                    }
+                }
                 return true;
             } else {
-                List<StructField> structTypeLeftFields = structTypeLeft.getFields();
-                List<StructField> structTypeRightFields = structTypeRight.getFields();
-                if (structTypeLeftFields.size() == structTypeRightFields.size()) {
-                    for (int i = 0; i < structTypeLeftFields.size(); i++) {
-                        StructField fieldLeft = structTypeLeftFields.get(i);
-                        StructField fieldRight = structTypeRightFields.get(i);
-                        boolean isValidField = ((fieldLeft.getName().equals(fieldRight.getName())) && (checkAssignableTypes(fieldLeft.getType(), fieldRight.getType())));
-                        if (!isValidField) {
-                            return false;
-                        }
-                    }
-                    return true;
-                }
+                return structTypeLeftFields.isEmpty();
             }
         }
 
@@ -246,10 +289,14 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
     }
 
     private boolean checkEqualityTypes(Type leftType, Type rightType) {
+        if ((leftType == null) || (rightType == null)) {
+            throw new RuntimeException("Unknown type");
+        }
+
         if ((leftType.getTypeId() == TypeId.ARRAY) && (rightType.getTypeId() == TypeId.ARRAY)) {
             final ArrayType arrayTypeLeft = (ArrayType) leftType;
             final ArrayType arrayTypeRight = (ArrayType) rightType;
-            return checkAssignableTypes(arrayTypeLeft.getArrayType(), arrayTypeRight.getArrayType());
+            return checkEqualityTypes(arrayTypeLeft.getArrayType(), arrayTypeRight.getArrayType());
         }
 
         if ((leftType.getTypeId() == TypeId.NULLABLE) && (rightType.getTypeId() == TypeId.NULLABLE)) {
@@ -261,7 +308,7 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
             ) {
                 return false;
             }
-            return checkAssignableTypes(nullableTypeLeft.getNullableType(), nullableTypeRight.getNullableType());
+            return checkEqualityTypes(nullableTypeLeft.getNullableType(), nullableTypeRight.getNullableType());
         }
 
         if (
@@ -277,22 +324,18 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
         if ((leftType.getTypeId() == TypeId.STRUCT) && (rightType.getTypeId() == TypeId.STRUCT)) {
             final StructType structTypeLeft = (StructType) leftType;
             final StructType structTypeRight = (StructType) rightType;
-            if (structTypeLeft.getFields().isEmpty()) {
-                return true;
-            } else {
-                List<StructField> structTypeLeftFields = structTypeLeft.getFields();
-                List<StructField> structTypeRightFields = structTypeRight.getFields();
-                if (structTypeLeftFields.size() == structTypeRightFields.size()) {
-                    for (int i = 0; i < structTypeLeftFields.size(); i++) {
-                        StructField fieldLeft = structTypeLeftFields.get(i);
-                        StructField fieldRight = structTypeRightFields.get(i);
-                        boolean isValidField = ((fieldLeft.getName().equals(fieldRight.getName())) && (checkAssignableTypes(fieldLeft.getType(), fieldRight.getType())));
-                        if (!isValidField) {
-                            return false;
-                        }
+            final List<StructField> structTypeLeftFields = structTypeLeft.getFields();
+            final List<StructField> structTypeRightFields = structTypeRight.getFields();
+            if (structTypeLeftFields.size() == structTypeRightFields.size()) {
+                for (int i = 0; i < structTypeLeftFields.size(); i++) {
+                    StructField fieldLeft = structTypeLeftFields.get(i);
+                    StructField fieldRight = structTypeRightFields.get(i);
+                    boolean isValidField = ((fieldLeft.getName().equals(fieldRight.getName())) && (checkEqualityTypes(fieldLeft.getType(), fieldRight.getType())));
+                    if (!isValidField) {
+                        return false;
                     }
-                    return true;
                 }
+                return true;
             }
         }
 
