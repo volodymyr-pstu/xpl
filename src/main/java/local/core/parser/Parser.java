@@ -1,7 +1,7 @@
 package local.core.parser;
 
 import local.core.ast.*;
-import local.core.external.XPLPlugin;
+import local.core.external.XPLExtension;
 import local.core.type.*;
 import local.core.tokens.Token;
 import local.core.tokens.TokenType;
@@ -10,11 +10,11 @@ import java.util.*;
 
 public class Parser {
 
-    private final Map<String, XPLPlugin> plugins = new HashMap<>();
+    private final Map<String, XPLExtension> plugins = new HashMap<>();
     private Token currentToken;
     private Iterator<Token> iterator;
 
-    public void register(XPLPlugin plugin) {
+    public void register(XPLExtension plugin) {
         plugins.put(plugin.getName(), plugin);
     }
 
@@ -25,7 +25,7 @@ public class Parser {
         return parseProgram();
     }
 
-    private ProgramNode parseProgram() throws ParserException {
+    private ProgramNode parseProgram() {
         final ProgramNode programNode = new ProgramNode();
 
         while (!isCurrentToken(TokenType.EOF)) {
@@ -35,7 +35,7 @@ public class Parser {
         return programNode;
     }
 
-    private StatementNode parseStatement() throws ParserException {
+    private StatementNode parseStatement() {
         if ((isCurrentToken(TokenType.VAR)) || (isCurrentToken(TokenType.CONST))) {
             return parseVariableDefinition();
         } else if (isCurrentToken(TokenType.FUNCTION)) {
@@ -53,13 +53,13 @@ public class Parser {
         } else if (isCurrentToken(TokenType.CONTINUE)) {
             return parseContinue();
         } else if (isCurrentToken(TokenType.USE)) {
-            return parseDslFunctionDefinition();
+            return parseExtFunctionDefinition();
         } else {
             return parseAssignmentStatement();
         }
     }
 
-    private VariableDefinitionNode parseVariableDefinition() throws ParserException {
+    private VariableDefinitionNode parseVariableDefinition() {
         final boolean isConst = isCurrentToken(TokenType.CONST);
         moveToNextToken();
         final IdentifierNode name = new IdentifierNode(match(TokenType.ID).getValue());
@@ -71,7 +71,7 @@ public class Parser {
         return new VariableDefinitionNode(isConst, name, type, initExpression);
     }
 
-    private FunctionDefinitionNode parseFunctionDefinition() throws ParserException {
+    private FunctionDefinitionNode parseFunctionDefinition() {
         match(TokenType.FUNCTION);
         final IdentifierNode name = new IdentifierNode(match(TokenType.ID).getValue());
         match(TokenType.L_PARENTHESE);
@@ -85,7 +85,7 @@ public class Parser {
         return new FunctionDefinitionNode(name, args, type, statements);
     }
 
-    private List<FunctionArgument> parseFormalArguments() throws ParserException {
+    private List<FunctionArgument> parseFormalArguments() {
         final List<FunctionArgument> args = new ArrayList<>();
 
         while (!isCurrentToken(TokenType.R_PARENTHESE)) {
@@ -106,7 +106,7 @@ public class Parser {
         return args;
     }
 
-    private List<StatementNode> parseFunctionBody() throws ParserException {
+    private List<StatementNode> parseFunctionBody() {
         final List<StatementNode> statements = new ArrayList<>();
 
         while (!isCurrentToken(TokenType.R_BRACE)) {
@@ -116,7 +116,7 @@ public class Parser {
         return statements;
     }
 
-    private DslFunctionDefinitionNode parseDslFunctionDefinition() throws ParserException {
+    private ExtFunctionDefinitionNode parseExtFunctionDefinition() {
         match(TokenType.USE);
         final IdentifierNode pluginName = new IdentifierNode(match(TokenType.ID).getValue());
         match(TokenType.FOR);
@@ -131,13 +131,13 @@ public class Parser {
         if (!plugins.containsKey(pluginName.getName())) {
             throw new ParserException("Plugin not found");
         }
-        XPLPlugin plugin = plugins.get(pluginName.getName());
-        final List<StatementNode> body = plugin.onParse(match(TokenType.DSL_BODY).getValue());
+        XPLExtension plugin = plugins.get(pluginName.getName());
+        final List<StatementNode> body = plugin.onParse(match(TokenType.EXT_BODY).getValue());
         match(TokenType.R_BRACE);
-        return new DslFunctionDefinitionNode(pluginName, functionName, args, type, body);
+        return new ExtFunctionDefinitionNode(pluginName, functionName, args, type, body);
     }
 
-    private IfNode parseIf() throws ParserException {
+    private IfNode parseIf() {
         match(TokenType.IF);
         match(TokenType.L_PARENTHESE);
         final ExpressionNode condition = parseAssignmentExpression();
@@ -151,7 +151,7 @@ public class Parser {
         return new IfNode(condition, thenStatement, elseStatement);
     }
 
-    private WhileNode parseWhile() throws ParserException {
+    private WhileNode parseWhile() {
         match(TokenType.WHILE);
         match(TokenType.L_PARENTHESE);
         final ExpressionNode condition = parseAssignmentExpression();
@@ -160,7 +160,7 @@ public class Parser {
         return new WhileNode(condition, statement);
     }
 
-    private BlockNode parseBlock() throws ParserException {
+    private BlockNode parseBlock() {
         final List<StatementNode> statements = new ArrayList<>();
         match(TokenType.L_BRACE);
         while (!isCurrentToken(TokenType.R_BRACE)) {
@@ -170,30 +170,30 @@ public class Parser {
         return new BlockNode(statements);
     }
 
-    private StatementNode parseReturn() throws ParserException {
+    private StatementNode parseReturn() {
         match(TokenType.RETURN);
         final ExpressionNode expression = parseAssignmentExpression();
         match(TokenType.SEMICOLON);
         return new ReturnNode(expression);
     }
 
-    private StatementNode parseBreak() throws ParserException {
+    private StatementNode parseBreak() {
         match(TokenType.BREAK);
         return new BreakNode();
     }
 
-    private StatementNode parseContinue() throws ParserException {
+    private StatementNode parseContinue() {
         match(TokenType.CONTINUE);
         return new ContinueNode();
     }
 
-    private StatementNode parseAssignmentStatement() throws ParserException {
+    private StatementNode parseAssignmentStatement() {
         final ExpressionNode expression = parseAssignmentExpression();
         match(TokenType.SEMICOLON);
         return new AssignmentStatementNode(expression);
     }
 
-    private ExpressionNode parseAssignmentExpression() throws ParserException {
+    private ExpressionNode parseAssignmentExpression() {
         final ExpressionNode leftExpression = parseTernaryExpression();
         if (isCurrentToken(TokenType.ASSIGN)) {
             moveToNextToken();
@@ -202,7 +202,7 @@ public class Parser {
         return leftExpression;
     }
 
-    private ExpressionNode parseTernaryExpression() throws ParserException {
+    private ExpressionNode parseTernaryExpression() {
         final ExpressionNode condition = parseLogicalOrExpression();
         if (isCurrentToken(TokenType.QUEST_MARK)) {
             moveToNextToken();
@@ -214,7 +214,7 @@ public class Parser {
         return condition;
     }
 
-    private ExpressionNode parseLogicalOrExpression() throws ParserException {
+    private ExpressionNode parseLogicalOrExpression() {
         ExpressionNode expression = parseLogicalAndExpression();
         while (isCurrentToken(TokenType.OR)) {
             moveToNextToken();
@@ -223,7 +223,7 @@ public class Parser {
         return expression;
     }
 
-    private ExpressionNode parseLogicalAndExpression() throws ParserException {
+    private ExpressionNode parseLogicalAndExpression() {
         ExpressionNode expression = parseEqualityExpression();
         while (isCurrentToken(TokenType.AND)) {
             moveToNextToken();
@@ -232,7 +232,7 @@ public class Parser {
         return expression;
     }
 
-    private ExpressionNode parseEqualityExpression() throws ParserException {
+    private ExpressionNode parseEqualityExpression() {
         ExpressionNode expression = parseRelationalExpression();
         while ((isCurrentToken(TokenType.EQ)) || (isCurrentToken(TokenType.NOT_EQ))) {
             final BinaryOperator operator = isCurrentToken(TokenType.EQ) ? BinaryOperator.EQ : BinaryOperator.NOT_EQ;
@@ -242,7 +242,7 @@ public class Parser {
         return expression;
     }
 
-    private ExpressionNode parseRelationalExpression() throws ParserException {
+    private ExpressionNode parseRelationalExpression() {
         ExpressionNode expression = parseAddExpression();
         while ((isCurrentToken(TokenType.LESS)) ||
                 (isCurrentToken(TokenType.GREATER)) ||
@@ -264,7 +264,7 @@ public class Parser {
         return expression;
     }
 
-    private ExpressionNode parseAddExpression() throws ParserException {
+    private ExpressionNode parseAddExpression() {
         ExpressionNode expression = parseMulExpression();
         while ((isCurrentToken(TokenType.PLUS)) || (isCurrentToken(TokenType.MINUS))) {
             final BinaryOperator operator = isCurrentToken(TokenType.PLUS) ? BinaryOperator.ADD : BinaryOperator.SUB;
@@ -274,7 +274,7 @@ public class Parser {
         return expression;
     }
 
-    private ExpressionNode parseMulExpression() throws ParserException {
+    private ExpressionNode parseMulExpression() {
         ExpressionNode expression = parseUnaryExpression();
         while ((isCurrentToken(TokenType.MUL)) ||
                 (isCurrentToken(TokenType.DIV)) ||
@@ -293,7 +293,7 @@ public class Parser {
         return expression;
     }
 
-    private ExpressionNode parseUnaryExpression() throws ParserException {
+    private ExpressionNode parseUnaryExpression() {
         if ((isCurrentToken(TokenType.MINUS)) || (isCurrentToken(TokenType.NOT))) {
             final UnaryOperator operator = isCurrentToken(TokenType.MINUS) ? UnaryOperator.NEG : UnaryOperator.NOT;
             moveToNextToken();
@@ -302,7 +302,7 @@ public class Parser {
         return parseTypeExpression();
     }
 
-    private ExpressionNode parseTypeExpression() throws ParserException {
+    private ExpressionNode parseTypeExpression() {
         final ExpressionNode expression = parseCallExpression();
 
         if ((isCurrentToken(TokenType.IS)) || (isCurrentToken(TokenType.AS))) {
@@ -314,7 +314,7 @@ public class Parser {
         return expression;
     }
 
-    private ExpressionNode parseCallExpression() throws ParserException {
+    private ExpressionNode parseCallExpression() {
         final ExpressionNode expression = parseAccessExpression();
         if (isCurrentToken(TokenType.L_PARENTHESE)) {
             moveToNextToken();
@@ -331,7 +331,7 @@ public class Parser {
         return expression;
     }
 
-    private ExpressionNode parseAccessExpression() throws ParserException {
+    private ExpressionNode parseAccessExpression() {
         ExpressionNode expression = parsePrimaryExpression();
         if ((isCurrentToken(TokenType.L_SQUARE_BRACKET)) || (isCurrentToken(TokenType.PERIOD))) {
             do {
@@ -350,7 +350,7 @@ public class Parser {
         return expression;
     }
 
-    private ExpressionNode parsePrimaryExpression() throws ParserException {
+    private ExpressionNode parsePrimaryExpression() {
         if (isCurrentToken(TokenType.NUMBER_LITERAL)) {
             final String value = match(TokenType.NUMBER_LITERAL).getValue();
             return new NumberLiteralNode(Double.parseDouble(value));
@@ -379,7 +379,7 @@ public class Parser {
         throw createUnknownTokenException();
     }
 
-    private Type parseType() throws ParserException {
+    private Type parseType() {
         if (isCurrentToken(TokenType.NULLABLE)) {
             moveToNextToken();
             match(TokenType.LESS);
@@ -432,7 +432,7 @@ public class Parser {
         throw createUnknownTokenException();
     }
 
-    private StructType parseStructType() throws ParserException {
+    private StructType parseStructType() {
         if (isCurrentToken(TokenType.GREATER)) {
             throw createParserException("Structure must have list of fields or * between angle brackets");
         }
@@ -462,7 +462,7 @@ public class Parser {
         return new StructType(fields);
     }
 
-    private Token match(TokenType tokenType) throws ParserException {
+    private Token match(TokenType tokenType) {
         if ((currentToken == null) || (currentToken.getKind() != tokenType)) {
             throw createParserException("Unexpected token: " + currentToken);
         }

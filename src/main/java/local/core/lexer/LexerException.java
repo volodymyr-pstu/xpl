@@ -1,6 +1,6 @@
 package local.core.lexer;
 
-public class LexerException extends Exception {
+public class LexerException extends RuntimeException {
 
     public LexerException(String message) {
         super(message);

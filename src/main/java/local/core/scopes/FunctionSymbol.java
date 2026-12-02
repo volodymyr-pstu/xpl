@@ -51,4 +51,8 @@ public class FunctionSymbol extends Symbol implements Scope {
         return null;
     }
 
+    public Type getReturnType() {
+        return getType();
+    }
+
 }

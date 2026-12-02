@@ -51,7 +51,7 @@ public enum TokenType {
     NULL,
     ANYTYPE,
     COMMA,
-    DSL_BODY,
+    EXT_BODY,
     AS,
     IS,
     NULLABLE,

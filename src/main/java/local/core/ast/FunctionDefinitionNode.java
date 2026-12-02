@@ -1,10 +1,13 @@
 package local.core.ast;
 
-import local.core.scopes.LocalScope;
+import local.core.scopes.Scope;
 import local.core.scopes.Symbol;
 import local.core.type.Type;
 import local.core.visitors.BaseTypeVisitor;
 import local.core.visitors.BaseVisitor;
+import local.runtime.RuntimeEnvironment;
+import local.runtime.values.RTValue;
+import local.runtime.visitors.RuntimeVisitor;
 
 import java.util.List;
 
@@ -15,27 +18,25 @@ public class FunctionDefinitionNode extends StatementNode {
     private final Type returnType;
     private final List<StatementNode> statements;
     private Symbol symbol;
-    private LocalScope localScope;
+    private Scope bodyScope;
 
     public FunctionDefinitionNode(IdentifierNode functionName,
                                   List<FunctionArgument> arguments,
                                   Type returnType,
                                   List<StatementNode> statements,
-                                  Symbol symbol,
-                                  LocalScope localScope) {
+                                  Symbol symbol) {
         this.functionName = functionName;
         this.arguments = arguments;
         this.returnType = returnType;
         this.statements = statements;
         this.symbol = symbol;
-        this.localScope = localScope;
     }
 
     public FunctionDefinitionNode(IdentifierNode functionName,
                                   List<FunctionArgument> arguments,
                                   Type returnType,
                                   List<StatementNode> statements) {
-        this(functionName, arguments, returnType, statements, null, null);
+        this(functionName, arguments, returnType, statements, null);
     }
 
     public IdentifierNode getFunctionName() {
@@ -62,12 +63,12 @@ public class FunctionDefinitionNode extends StatementNode {
         this.symbol = symbol;
     }
 
-    public LocalScope getLocalScope() {
-        return localScope;
+    public Scope getBodyScope() {
+        return bodyScope;
     }
 
-    public void setLocalScope(LocalScope localScope) {
-        this.localScope = localScope;
+    public void setBodyScope(Scope bodyScope) {
+        this.bodyScope = bodyScope;
     }
 
     @Override
@@ -78,6 +79,11 @@ public class FunctionDefinitionNode extends StatementNode {
     @Override
     public Type visit(BaseTypeVisitor visitor) {
         return visitor.visit(this);
+    }
+
+    @Override
+    public RTValue visit(RuntimeEnvironment environment, RuntimeVisitor visitor) {
+        return visitor.visit(environment, this);
     }
 
 }

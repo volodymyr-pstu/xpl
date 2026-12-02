@@ -7,13 +7,13 @@
 
 ; EBNF grammar of xPL (Extensible Programming Language)
 
-PROGRAM ::= { VARIABLE-DEFINITION | FUNCTION-DEFINITION | DSL-FUNCTION-DEFINITION | STATEMENT }
+PROGRAM ::= { VARIABLE-DEFINITION | FUNCTION-DEFINITION | EXT-FUNCTION-DEFINITION | STATEMENT }
 
 VARIABLE-DEFINITION ::= ( var | const ) IDENTIFIER ':' TYPE '=' ASSIGNMENT-EXPRESSION ';'
 
 FUNCTION-DEFINITION ::= function IDENTIFIER '(' [ FORMAL-ARGS ] ')' ':' TYPE '{' { STATEMENT } '}'
 
-DSL-FUNCTION-DEFINITION = use IDENTIFIER for function IDENTIFIER '(' [ FORMAL-ARGS ] ')' ':' TYPE '{' '<' '#' any characters '#' '>' '}'
+EXT-FUNCTION-DEFINITION = use IDENTIFIER for function IDENTIFIER '(' [ FORMAL-ARGS ] ')' ':' TYPE '{' '<' '#' any characters '#' '>' '}'
 
 STATEMENT ::= IF-STATEMENT | WHILE-STATEMENT | BLOCK-STATEMENT | RETURN-STATEMENT | ASSIGNMENT-STATEMENT | VARIABLE-DEFINITION
 
@@ -77,6 +77,18 @@ DIGIT ::= 0|...|9
 
 STRING-CHARACTER ::= any character except quotation mark
 ```
+
+## Type system
+
+There are types:
+- `string` - strings (e.g.: "abc").
+- `number` - numbers (e.g.: 1, 2, 4.0, 5.0). Internal implementation: `double`.
+- `boolean` - boolean values `true` or `false`.
+- `array<T>` - array of values of the same type. `array<anytype>` is readonly array.
+- `nullable<T>` - nullable type. Type can't be nullable inside nullable. Nullable type can accept value of type T or value `null`.
+- `struct<field_name_1: T1, field_name_2: T2, field_name_n: Tn>` - structure with defined fields.
+- `anytype` - represent value of any type.
+- `void` - value of this type return function.
 
 ## Bult-in functions
 

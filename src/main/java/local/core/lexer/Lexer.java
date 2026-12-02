@@ -49,7 +49,7 @@ public class Lexer {
         reservedKeywords.put("new", new Token(TokenType.NEW));
     }
 
-    public List<Token> getTokens() throws LexerException {
+    public List<Token> getTokens() {
         final List<Token> tokens = new LinkedList<>();
 
         while (!isEnd()) {
@@ -142,10 +142,10 @@ public class Lexer {
                         moveToNextChar();
 
                         if (isEnd()) {
-                            throw new LexerException("Lexer does not see the end of the DSL");
+                            throw new LexerException("Lexer does not see the end of the extension");
                         }
                     } while (true);
-                    tokens.add(new Token(TokenType.DSL_BODY, lexeme.toString()));
+                    tokens.add(new Token(TokenType.EXT_BODY, lexeme.toString()));
                 } else {
                     tokens.add(new Token(TokenType.LESS));
                 }

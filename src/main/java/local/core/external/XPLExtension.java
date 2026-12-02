@@ -4,10 +4,10 @@ import local.core.ast.StatementNode;
 
 import java.util.List;
 
-public interface XPLPlugin {
+public interface XPLExtension {
 
     String getName();
 
-    List<StatementNode> onParse(String dslBody);
+    List<StatementNode> onParse(String extBody);
 
 }

@@ -13,7 +13,7 @@ public interface BaseVisitor {
     void visit(BreakNode node);
     void visit(CallNode node);
     void visit(ContinueNode node);
-    void visit(DslFunctionDefinitionNode node);
+    void visit(ExtFunctionDefinitionNode node);
     void visit(FunctionDefinitionNode node);
     void visit(IdentifierNode node);
     void visit(IfNode node);

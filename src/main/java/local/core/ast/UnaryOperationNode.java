@@ -3,6 +3,9 @@ package local.core.ast;
 import local.core.type.Type;
 import local.core.visitors.BaseTypeVisitor;
 import local.core.visitors.BaseVisitor;
+import local.runtime.RuntimeEnvironment;
+import local.runtime.values.RTValue;
+import local.runtime.visitors.RuntimeVisitor;
 
 public class UnaryOperationNode extends ExpressionNode {
 
@@ -30,6 +33,11 @@ public class UnaryOperationNode extends ExpressionNode {
     @Override
     public Type visit(BaseTypeVisitor visitor) {
         return visitor.visit(this);
+    }
+
+    @Override
+    public RTValue visit(RuntimeEnvironment environment, RuntimeVisitor visitor) {
+        return visitor.visit(environment, this);
     }
 
     @Override

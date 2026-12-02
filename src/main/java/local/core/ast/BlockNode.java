@@ -1,14 +1,19 @@
 package local.core.ast;
 
+import local.core.scopes.Scope;
 import local.core.type.Type;
 import local.core.visitors.BaseTypeVisitor;
 import local.core.visitors.BaseVisitor;
+import local.runtime.RuntimeEnvironment;
+import local.runtime.values.RTValue;
+import local.runtime.visitors.RuntimeVisitor;
 
 import java.util.List;
 
 public class BlockNode extends StatementNode {
 
     final List<StatementNode> statements;
+    private Scope localScope;
 
     public BlockNode(List<StatementNode> statements) {
         this.statements = statements;
@@ -26,6 +31,19 @@ public class BlockNode extends StatementNode {
     @Override
     public Type visit(BaseTypeVisitor visitor) {
         return visitor.visit(this);
+    }
+
+    @Override
+    public RTValue visit(RuntimeEnvironment environment, RuntimeVisitor visitor) {
+        return visitor.visit(environment, this);
+    }
+
+    public Scope getLocalScope() {
+        return localScope;
+    }
+
+    public void setLocalScope(Scope localScope) {
+        this.localScope = localScope;
     }
 
     @Override
