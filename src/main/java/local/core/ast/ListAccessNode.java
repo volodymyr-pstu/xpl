@@ -7,18 +7,18 @@ import local.runtime.RuntimeEnvironment;
 import local.runtime.values.RTValue;
 import local.runtime.visitors.RuntimeVisitor;
 
-public class ArrayAccessNode extends ExpressionNode {
+public class ListAccessNode extends ExpressionNode {
 
-    private final ExpressionNode array;
+    private final ExpressionNode list;
     private final ExpressionNode index;
 
-    public ArrayAccessNode(ExpressionNode array, ExpressionNode index) {
-        this.array = array;
+    public ListAccessNode(ExpressionNode list, ExpressionNode index) {
+        this.list = list;
         this.index = index;
     }
 
-    public ExpressionNode getArray() {
-        return array;
+    public ExpressionNode getList() {
+        return list;
     }
 
     public ExpressionNode getIndex() {
@@ -42,7 +42,7 @@ public class ArrayAccessNode extends ExpressionNode {
 
     @Override
     public String toString() {
-        return array + "[" + index + "]";
+        return list + "[" + index + "]";
     }
 
 }

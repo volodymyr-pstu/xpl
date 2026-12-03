@@ -12,4 +12,9 @@ public class RTNullValue extends RTValue {
         return new RTNullValue();
     }
 
+    @Override
+    public String toString() {
+        return "null";
+    }
+
 }

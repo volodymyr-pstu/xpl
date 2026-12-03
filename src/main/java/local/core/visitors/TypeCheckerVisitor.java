@@ -3,6 +3,7 @@ package local.core.visitors;
 import local.core.ast.*;
 import local.core.scopes.FunctionSymbol;
 import local.core.scopes.Symbol;
+import local.core.scopes.TypeFunctionSymbol;
 import local.core.type.*;
 
 import java.util.List;
@@ -16,19 +17,26 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
     }
 
     @Override
-    public Type visit(ArrayAccessNode node) {
-        Type type = node.getArray().visit(this);
-        if (type instanceof ArrayType) {
-            return ((ArrayType) type).getArrayType();
+    public Type visit(ListAccessNode node) {
+        Type type = node.getList().visit(this);
+        if (type instanceof ListType) {
+            return ((ListType) type).getListType();
         } else {
-            throw new TypeCheckerException(node.getArray() + " is not an array");
+            throw new TypeCheckerException(node.getList() + " is not an list");
         }
     }
 
     @Override
     public Type visit(AssignmentExpressionNode node) {
-        final Type leftExpressionType = node.getLeftExpression().visit(this);
-        final Type rightExpressionType = node.getLeftExpression().visit(this);
+        ExpressionNode leftExpression = node.getLeftExpression();
+        final Type leftExpressionType = leftExpression.visit(this);
+        final Type rightExpressionType = node.getRightExpression().visit(this);
+        if (leftExpression instanceof ListAccessNode) {
+            Type listType = ((ListAccessNode) leftExpression).visit(this);
+            if (typeChecker.checkEqualityTypes(listType, new AnyType())) {
+                throw new TypeCheckerException("You can't assign a value to an list of anytype");
+            }
+        }
         if (!typeChecker.checkAssignableTypes(leftExpressionType, rightExpressionType)) {
             throw createTypeMismatchException(node, leftExpressionType, rightExpressionType);
         }
@@ -96,46 +104,36 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
 
     @Override
     public Type visit(CallNode node) {
-        ExpressionNode expressionNode = node.getCallee();
+        final ExpressionNode expressionNode = node.getCallee();
         if (expressionNode instanceof  IdentifierNode) {
-            Symbol symbol = ((IdentifierNode) expressionNode).getSymbol();
+            final Symbol symbol = ((IdentifierNode) expressionNode).getSymbol();
+            // TODO: Implement external functions
             if (symbol instanceof FunctionSymbol) {
-                FunctionSymbol functionSymbol = (FunctionSymbol) symbol;
-                Node functionDefinitionNode = functionSymbol.getDefinitionNode();
-                if (functionDefinitionNode instanceof FunctionDefinitionNode) {
-                    List<FunctionArgument> functionArgs = ((FunctionDefinitionNode) functionDefinitionNode).getArguments();
-                    List<ExpressionNode> callArgs = node.getArgs();
-                    if (functionArgs.size() == callArgs.size()) {
-                        for (int i = 0; i < functionArgs.size(); i++) {
-                            Type formalArgumentType = functionArgs.get(i).getType();
-                            Type actualArgumentType = callArgs.get(i).visit(this);
-                            if (!typeChecker.checkAssignableTypes(formalArgumentType, actualArgumentType)) {
-                                throw createTypeMismatchException(node, formalArgumentType, actualArgumentType);
-                            }
+                final FunctionSymbol functionSymbol = (FunctionSymbol) symbol;
+                final List<Symbol> functionArgs = functionSymbol.getArguments();
+                final List<ExpressionNode> callArgs = node.getArgs();
+                if (functionArgs.size() == callArgs.size()) {
+                    for (int i = 0; i < functionArgs.size(); i++) {
+                        final Type formalArgumentType = functionArgs.get(i).getType();
+                        final Type actualArgumentType = callArgs.get(i).visit(this);
+                        if (!typeChecker.checkAssignableTypes(formalArgumentType, actualArgumentType)) {
+                            throw createTypeMismatchException(node, formalArgumentType, actualArgumentType);
                         }
-                    } else {
-                        throw new TypeCheckerException("Function " + functionSymbol.getName() + " expects " + functionArgs.size() + " arguments but got " + callArgs.size());
                     }
+                } else {
+                    throw new TypeCheckerException("Function " + functionSymbol.getName() + " expects " + functionArgs.size() + " arguments but got " + callArgs.size());
                 }
                 return functionSymbol.getReturnType();
+            } else {
+                throw new TypeCheckerException(expressionNode + " is not a function");
             }
         } else {
-            throw new TypeCheckerException(expressionNode + " is not a function");
+            throw new TypeCheckerException(expressionNode + " must be an identifier");
         }
-
-        return null;
     }
 
     @Override
     public Type visit(ContinueNode node) {
-        return null;
-    }
-
-    @Override
-    public Type visit(ExtFunctionDefinitionNode node) {
-        for (StatementNode statement : node.getStatements()) {
-            statement.visit(this);
-        }
         return null;
     }
 

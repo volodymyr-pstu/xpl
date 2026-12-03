@@ -3,19 +3,29 @@ package local.core.scopes;
 import local.core.ast.Node;
 import local.core.type.Type;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 
 public class FunctionSymbol extends Symbol implements Scope {
 
-    private final Map<String, Symbol> orderedArgs = new HashMap<String, Symbol>();
+    private final Map<String, Symbol> orderedArgs = new LinkedHashMap<String, Symbol>();
     private final Scope enclosingScope;
     private final Node definitionNode;
+    private final TypeFunctionSymbol typeFunction;
 
-    public FunctionSymbol(String name, Type returnType, Scope enclosingScope, Node definitionNode) {
+    public FunctionSymbol(
+            String name,
+            Type returnType,
+            Scope enclosingScope,
+            Node definitionNode,
+            TypeFunctionSymbol typeFunction
+    ) {
         super(name, returnType);
         this.enclosingScope = enclosingScope;
         this.definitionNode = definitionNode;
+        this.typeFunction = typeFunction;
     }
 
     @Override
@@ -53,6 +63,14 @@ public class FunctionSymbol extends Symbol implements Scope {
 
     public Type getReturnType() {
         return getType();
+    }
+
+    public TypeFunctionSymbol getTypeFunctionSymbol() {
+        return typeFunction;
+    }
+
+    public List<Symbol> getArguments() {
+        return new LinkedList<>(orderedArgs.values());
     }
 
 }

@@ -82,7 +82,7 @@ public class Parser {
         match(TokenType.L_BRACE);
         final List<StatementNode> statements = parseFunctionBody();
         match(TokenType.R_BRACE);
-        return new FunctionDefinitionNode(name, args, type, statements);
+        return new FunctionDefinitionNode(null, name, args, type, statements);
     }
 
     private List<FunctionArgument> parseFormalArguments() {
@@ -116,7 +116,7 @@ public class Parser {
         return statements;
     }
 
-    private ExtFunctionDefinitionNode parseExtFunctionDefinition() {
+    private FunctionDefinitionNode parseExtFunctionDefinition() {
         match(TokenType.USE);
         final IdentifierNode pluginName = new IdentifierNode(match(TokenType.ID).getValue());
         match(TokenType.FOR);
@@ -134,7 +134,7 @@ public class Parser {
         XPLExtension plugin = plugins.get(pluginName.getName());
         final List<StatementNode> body = plugin.onParse(match(TokenType.EXT_BODY).getValue());
         match(TokenType.R_BRACE);
-        return new ExtFunctionDefinitionNode(pluginName, functionName, args, type, body);
+        return new FunctionDefinitionNode(pluginName, functionName, args, type, body);
     }
 
     private IfNode parseIf() {
@@ -339,7 +339,7 @@ public class Parser {
                     moveToNextToken();
                     ExpressionNode index = parseAssignmentExpression();
                     match(TokenType.R_SQUARE_BRACKET);
-                    expression = new ArrayAccessNode(expression, index);
+                    expression = new ListAccessNode(expression, index);
                 } else {
                     moveToNextToken();
                     IdentifierNode id = new IdentifierNode(match(TokenType.ID).getValue());
@@ -388,12 +388,12 @@ public class Parser {
             return new NullableType(type);
         }
 
-        if (isCurrentToken(TokenType.ARRAY)) {
+        if (isCurrentToken(TokenType.LIST)) {
             moveToNextToken();
             match(TokenType.LESS);
             final Type type = parseType();
             match(TokenType.GREATER);
-            return new ArrayType(type);
+            return new ListType(type);
         }
 
         if (isCurrentToken(TokenType.STRUCT)) {

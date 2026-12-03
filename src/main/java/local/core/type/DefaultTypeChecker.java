@@ -14,10 +14,10 @@ public class DefaultTypeChecker implements TypeChecker {
             return true;
         }
 
-        if ((dstType.getTypeId() == TypeId.ARRAY) && (srcType.getTypeId() == TypeId.ARRAY)) {
-            final ArrayType arrayTypeLeft = (ArrayType) dstType;
-            final ArrayType arrayTypeRight = (ArrayType) srcType;
-            return checkAssignableTypes(arrayTypeLeft.getArrayType(), arrayTypeRight.getArrayType());
+        if ((dstType.getTypeId() == TypeId.LIST) && (srcType.getTypeId() == TypeId.LIST)) {
+            final ListType listTypeLeft = (ListType) dstType;
+            final ListType listTypeRight = (ListType) srcType;
+            return checkAssignableTypes(listTypeLeft.getListType(), listTypeRight.getListType());
         }
 
         if ((dstType.getTypeId() == TypeId.NULLABLE) && (srcType.getTypeId() == TypeId.NULLABLE)) {
@@ -70,10 +70,10 @@ public class DefaultTypeChecker implements TypeChecker {
             throw new RuntimeException("Unknown type");
         }
 
-        if ((leftType.getTypeId() == TypeId.ARRAY) && (rightType.getTypeId() == TypeId.ARRAY)) {
-            final ArrayType arrayTypeLeft = (ArrayType) leftType;
-            final ArrayType arrayTypeRight = (ArrayType) rightType;
-            return checkEqualityTypes(arrayTypeLeft.getArrayType(), arrayTypeRight.getArrayType());
+        if ((leftType.getTypeId() == TypeId.LIST) && (rightType.getTypeId() == TypeId.LIST)) {
+            final ListType listTypeLeft = (ListType) leftType;
+            final ListType listTypeRight = (ListType) rightType;
+            return checkEqualityTypes(listTypeLeft.getListType(), listTypeRight.getListType());
         }
 
         if ((leftType.getTypeId() == TypeId.NULLABLE) && (rightType.getTypeId() == TypeId.NULLABLE)) {

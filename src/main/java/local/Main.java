@@ -11,6 +11,10 @@ import local.core.type.DefaultTypeChecker;
 import local.core.type.TypeChecker;
 import local.core.visitors.*;
 import local.extensions.ExtensionExample;
+import local.runtime.RuntimeEnvironment;
+import local.runtime.visitors.InterpreterVisitor;
+import local.stdlib.FunctionPrint;
+import local.stdlib.FunctionSquare;
 import local.utils.FilesReader;
 
 import java.io.IOException;
@@ -38,6 +42,8 @@ public class Main {
             parser.register(new ExtensionExample());
             final ProgramNode program = parser.parse(tokens);
             final GlobalScope globalScope = new GlobalScope();
+            globalScope.defineBuiltinFunction(new FunctionPrint());
+            globalScope.defineBuiltinFunction(new FunctionSquare());
             final SymbolTablePopulatingVisitor symbolTablePopulatingVisitor = new SymbolTablePopulatingVisitor(globalScope);
             program.visit(symbolTablePopulatingVisitor);
             final SymbolTableResolvingVisitor symbolTableResolvingVisitor = new SymbolTableResolvingVisitor(globalScope);
@@ -45,9 +51,11 @@ public class Main {
             TypeChecker typeChecker = new DefaultTypeChecker();
             final TypeCheckerVisitor typeCheckerVisitor = new TypeCheckerVisitor(typeChecker);
             program.visit(typeCheckerVisitor);
-//            final InterpreterVisitor interpreterVisitor = new InterpreterVisitor();
-//            final RuntimeEnvironment globalEnvironment = new RuntimeEnvironment();
-//            program.visit(globalEnvironment, interpreterVisitor);
+            final InterpreterVisitor interpreterVisitor = new InterpreterVisitor();
+            final RuntimeEnvironment globalEnvironment = new RuntimeEnvironment();
+            globalEnvironment.registerBuiltinFunction(new FunctionPrint());
+            globalEnvironment.registerBuiltinFunction(new FunctionSquare());
+            program.visit(globalEnvironment, interpreterVisitor);
             System.out.println();
         } catch (IOException e) {
             System.err.println("File exception: " + e.getMessage());

@@ -1,20 +1,21 @@
 package local.runtime.values;
 
-import local.core.type.ArrayType;
+import local.core.type.ListType;
 import local.core.type.Type;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
-public class RTArrayValue extends RTValue {
+public class RTListValue extends RTValue {
 
     private final List<RTValue> values;
-    private final Type arrayType;
+    private final Type listType;
 
-    public RTArrayValue(List<RTValue> values, Type arrayType) {
-        super(new ArrayType(arrayType));
+    public RTListValue(List<RTValue> values, Type listType) {
+        super(new ListType(listType));
         this.values = values;
-        this.arrayType = arrayType;
+        this.listType = listType;
     }
 
     public RTValue getValue(int i) {
@@ -22,7 +23,7 @@ public class RTArrayValue extends RTValue {
     }
 
     public void setValue(int i, RTValue value) {
-        values.add(i, value);
+        values.set(i, value);
     }
 
     public RTValue copy() {
@@ -32,7 +33,12 @@ public class RTArrayValue extends RTValue {
             newListValues.add(value.copy());
         }
 
-        return new RTArrayValue(newListValues, arrayType);
+        return new RTListValue(newListValues, listType);
+    }
+
+    @Override
+    public String toString() {
+        return Arrays.deepToString(values.toArray());
     }
 
 }

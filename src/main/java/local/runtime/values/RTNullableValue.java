@@ -20,4 +20,9 @@ public class RTNullableValue extends RTValue {
         return new RTNullableValue(value.copy(), type);
     }
 
+    @Override
+    public String toString() {
+        return value.toString();
+    }
+
 }

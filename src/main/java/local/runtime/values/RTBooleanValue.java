@@ -19,4 +19,8 @@ public class RTBooleanValue extends RTValue {
         return new RTBooleanValue(value);
     }
 
+    @Override
+    public String toString() {
+        return String.valueOf(value);
+    }
 }

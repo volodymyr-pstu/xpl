@@ -13,6 +13,7 @@ import java.util.List;
 
 public class FunctionDefinitionNode extends StatementNode {
 
+    private final IdentifierNode extensionName;
     private final IdentifierNode functionName;
     private final List<FunctionArgument> arguments;
     private final Type returnType;
@@ -20,11 +21,13 @@ public class FunctionDefinitionNode extends StatementNode {
     private Symbol symbol;
     private Scope bodyScope;
 
-    public FunctionDefinitionNode(IdentifierNode functionName,
+    public FunctionDefinitionNode(IdentifierNode extensionName,
+                                  IdentifierNode functionName,
                                   List<FunctionArgument> arguments,
                                   Type returnType,
                                   List<StatementNode> statements,
                                   Symbol symbol) {
+        this.extensionName = extensionName;
         this.functionName = functionName;
         this.arguments = arguments;
         this.returnType = returnType;
@@ -32,11 +35,16 @@ public class FunctionDefinitionNode extends StatementNode {
         this.symbol = symbol;
     }
 
-    public FunctionDefinitionNode(IdentifierNode functionName,
+    public FunctionDefinitionNode(IdentifierNode extensionName,
+                                  IdentifierNode functionName,
                                   List<FunctionArgument> arguments,
                                   Type returnType,
                                   List<StatementNode> statements) {
-        this(functionName, arguments, returnType, statements, null);
+        this(extensionName, functionName, arguments, returnType, statements, null);
+    }
+
+    public IdentifierNode getExtensionName() {
+        return extensionName;
     }
 
     public IdentifierNode getFunctionName() {
@@ -53,6 +61,10 @@ public class FunctionDefinitionNode extends StatementNode {
 
     public List<StatementNode> getStatements() {
         return statements;
+    }
+
+    public boolean isExtension() {
+        return extensionName != null;
     }
 
     public Symbol getSymbol() {

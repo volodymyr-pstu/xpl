@@ -12,7 +12,7 @@ public class SymbolTablePopulatingVisitor implements BaseVisitor {
     }
 
     @Override
-    public void visit(ArrayAccessNode node) {
+    public void visit(ListAccessNode node) {
     }
 
     @Override
@@ -55,30 +55,15 @@ public class SymbolTablePopulatingVisitor implements BaseVisitor {
     }
 
     @Override
-    public void visit(ExtFunctionDefinitionNode node) {
-        final String functionName = node.getFunctionName().getName();
-        final FunctionSymbol functionScope = new FunctionSymbol(functionName, node.getReturnType(), null, node);
-        node.setSymbol(functionScope);
-        currentScope.define(functionScope);
-        for (FunctionArgument argument : node.getArguments()) {
-            final IdentifierNode identifier = argument.getName();
-            final Symbol symbol = new Symbol(identifier.getName(), argument.getType(), identifier);
-            identifier.setSymbol(symbol);
-            functionScope.define(symbol);
-        }
-        final Scope scope = currentScope;
-        currentScope = new LocalScope(functionScope);
-        node.setBodyScope(currentScope);
-        for (StatementNode statement : node.getStatements()) {
-            statement.visit(this);
-        }
-        currentScope = scope;
-    }
-
-    @Override
     public void visit(FunctionDefinitionNode node) {
         final String functionName = node.getFunctionName().getName();
-        final FunctionSymbol functionScope = new FunctionSymbol(functionName, node.getReturnType(), currentScope, node);
+        final FunctionSymbol functionScope = new FunctionSymbol(
+                functionName,
+                node.getReturnType(),
+                node.isExtension() ? null : currentScope,
+                node,
+                node.isExtension() ? TypeFunctionSymbol.EXTENSION : TypeFunctionSymbol.GENERAL
+        );
         node.setSymbol(functionScope);
         currentScope.define(functionScope);
         for (FunctionArgument argument : node.getArguments()) {

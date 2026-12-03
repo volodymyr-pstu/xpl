@@ -65,7 +65,7 @@ NUMBER-LITERAL ::= NUMBER '.' { NUMBER }
 
 STRING-LITERAL ::= '"' { STRING-CHARACTER } '"'
 
-TYPE ::= ( string | number | boolean | array '<' TYPE '>' | struct '<' ( IDENTIFIER: TYPE { ',' IDENTIFIER: TYPE } ) | '*' '>' | anytype | nullable '<' TYPE '>' | void )
+TYPE ::= ( string | number | boolean | list '<' TYPE '>' '[' * ']' | struct '<' ( IDENTIFIER: TYPE { ',' IDENTIFIER: TYPE } ) | '*' '>' | anytype | nullable '<' TYPE '>' | void )
 
 IDENTIFIER ::= ( _ | LETTER ) ( _ | LETTER | DIGIT )*
 
@@ -84,7 +84,7 @@ There are types:
 - `string` - strings (e.g.: "abc").
 - `number` - numbers (e.g.: 1, 2, 4.0, 5.0). Internal implementation: `double`.
 - `boolean` - boolean values `true` or `false`.
-- `array<T>` - array of values of the same type. `array<anytype>` is readonly array.
+- `list<T>` - list of values of the same type. `list<anytype>` is readonly list.
 - `nullable<T>` - nullable type. Type can't be nullable inside nullable. Nullable type can accept value of type T or value `null`.
 - `struct<field_name_1: T1, field_name_2: T2, field_name_n: Tn>` - structure with defined fields.
 - `anytype` - represent value of any type.
@@ -92,13 +92,13 @@ There are types:
 
 ## Bult-in functions
 
-> `<structure>`, `<value>`, `<field>`, `<array>` etc. - is a placeholder.
+> `<structure>`, `<value>`, `<field>`, `<list>` etc. - is a placeholder.
 
-`keys(<structure>)` - get structures' fields as array.
+`keys(<structure>)` - get structures' fields as list.
 
 `typeof(<value>)` - get type of value as string.
 
-`length(<array>)` - get length of array.
+`length(<list>)` - get length of list.
 
 `has(<structure>, <field>)` - check existing field (as string) in structure.
 

@@ -4,7 +4,7 @@ import local.core.ast.*;
 
 public interface BaseVisitor {
 
-    void visit(ArrayAccessNode node);
+    void visit(ListAccessNode node);
     void visit(AssignmentExpressionNode node);
     void visit(AssignmentStatementNode node);
     void visit(BinaryOperationNode node);
@@ -13,7 +13,6 @@ public interface BaseVisitor {
     void visit(BreakNode node);
     void visit(CallNode node);
     void visit(ContinueNode node);
-    void visit(ExtFunctionDefinitionNode node);
     void visit(FunctionDefinitionNode node);
     void visit(IdentifierNode node);
     void visit(IfNode node);

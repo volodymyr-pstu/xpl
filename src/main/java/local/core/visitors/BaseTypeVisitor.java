@@ -5,7 +5,7 @@ import local.core.type.Type;
 
 public interface BaseTypeVisitor {
 
-    Type visit(ArrayAccessNode node);
+    Type visit(ListAccessNode node);
     Type visit(AssignmentExpressionNode node);
     Type visit(AssignmentStatementNode node);
     Type visit(BinaryOperationNode node);
@@ -14,7 +14,6 @@ public interface BaseTypeVisitor {
     Type visit(BreakNode node);
     Type visit(CallNode node);
     Type visit(ContinueNode node);
-    Type visit(ExtFunctionDefinitionNode node);
     Type visit(FunctionDefinitionNode node);
     Type visit(IdentifierNode node);
     Type visit(IfNode node);

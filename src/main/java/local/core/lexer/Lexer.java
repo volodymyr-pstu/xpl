@@ -39,7 +39,7 @@ public class Lexer {
         reservedKeywords.put("string", new Token(TokenType.STRING));
         reservedKeywords.put("number", new Token(TokenType.NUMBER));
         reservedKeywords.put("boolean", new Token(TokenType.BOOLEAN));
-        reservedKeywords.put("array", new Token(TokenType.ARRAY));
+        reservedKeywords.put("list", new Token(TokenType.LIST));
         reservedKeywords.put("struct", new Token(TokenType.STRUCT));
         reservedKeywords.put("anytype", new Token(TokenType.ANYTYPE));
         reservedKeywords.put("nullable", new Token(TokenType.NULLABLE));
@@ -243,7 +243,8 @@ public class Lexer {
                 do {
                     if (isEnd()) {
                         throw createLexerException("An invalid string literal");
-                    } else if (isCurrentChar('\\')) {
+                    }
+                    if (isCurrentChar('\\')) {
                         moveToNextChar();
                         if (isCurrentChar('\n')) {
                             str.append('\n');
@@ -262,7 +263,9 @@ public class Lexer {
                         } else {
                             throw createLexerException("An illegal escape character '" + getCurrentChar() + "' inside string literal");
                         }
-                    } else {
+                        moveToNextChar();
+                    }
+                    if (!isCurrentChar('"')) {
                         str.append(getCurrentChar());
                         moveToNextChar();
                     }

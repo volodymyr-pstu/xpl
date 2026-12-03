@@ -13,8 +13,8 @@ public class SymbolTableResolvingVisitor implements BaseVisitor {
     }
 
     @Override
-    public void visit(ArrayAccessNode node) {
-        node.getArray().visit(this);
+    public void visit(ListAccessNode node) {
+        node.getList().visit(this);
         node.getIndex().visit(this);
     }
 
@@ -63,16 +63,6 @@ public class SymbolTableResolvingVisitor implements BaseVisitor {
 
     @Override
     public void visit(ContinueNode node) {
-    }
-
-    @Override
-    public void visit(ExtFunctionDefinitionNode node) {
-        Scope scope = currentScope;
-        currentScope = node.getBodyScope();
-        for (StatementNode statement : node.getStatements()) {
-            statement.visit(this);
-        }
-        currentScope = scope;
     }
 
     @Override

@@ -19,4 +19,9 @@ public class RTNumberValue extends RTValue {
         return new RTNumberValue(value);
     }
 
+    @Override
+    public String toString() {
+        return String.valueOf(value);
+    }
+
 }

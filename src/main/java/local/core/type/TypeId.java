@@ -2,6 +2,6 @@ package local.core.type;
 
 public enum TypeId {
 
-    STRING, NUMBER, BOOLEAN, ARRAY, STRUCT, NULLABLE, ANYTYPE, VOID
+    STRING, NUMBER, BOOLEAN, LIST, STRUCT, NULLABLE, ANYTYPE, VOID
 
 }

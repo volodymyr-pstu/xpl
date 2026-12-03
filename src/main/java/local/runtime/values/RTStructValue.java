@@ -43,4 +43,20 @@ public class RTStructValue extends RTValue {
         return new RTStructValue(newListValues, fields);
     }
 
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("{ ");
+        for (int i = 0; i < fields.size(); i++) {
+            sb.append(fields.get(0).getName());
+            sb.append(":");
+            sb.append(values.get(i));
+            if (i < fields.size() - 1) {
+                sb.append(", ");
+            }
+        }
+        sb.append(" }");
+        return sb.toString();
+    }
+
 }

@@ -45,7 +45,7 @@ public enum TokenType {
     STRING,
     NUMBER,
     BOOLEAN,
-    ARRAY,
+    LIST,
     STRUCT,
     VOID,
     NULL,

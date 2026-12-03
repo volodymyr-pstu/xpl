@@ -1,5 +1,6 @@
 package local.runtime;
 
+import local.core.api.functions.BaseFunction;
 import local.runtime.values.RTValue;
 
 import java.util.HashMap;
@@ -9,6 +10,7 @@ public class RuntimeEnvironment {
 
     private final Map<String, RTValue> values = new HashMap<>();
     private final RuntimeEnvironment enclosingScope;
+    private final Map<String, BaseFunction> builtinFunctions = new HashMap<>();
 
     public RuntimeEnvironment(RuntimeEnvironment enclosingScope) {
         this.enclosingScope = enclosingScope;
@@ -33,6 +35,18 @@ public class RuntimeEnvironment {
 
     public void setValue(String name, RTValue value) {
         values.put(name, value);
+    }
+
+    public void registerBuiltinFunction(BaseFunction builtinFunction) {
+        if (builtinFunctions.containsKey(builtinFunction.getName())) {
+            throw new RuntimeException(builtinFunction.getName() + " is already registered");
+        } else {
+            builtinFunctions.put(builtinFunction.getName(), builtinFunction);
+        }
+    }
+
+    public BaseFunction getBuiltinFunction(String name) {
+        return builtinFunctions.get(name);
     }
 
 }

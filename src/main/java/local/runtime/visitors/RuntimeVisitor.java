@@ -6,7 +6,7 @@ import local.runtime.values.RTValue;
 
 public interface RuntimeVisitor {
 
-    RTValue visit(RuntimeEnvironment environment, ArrayAccessNode node);
+    RTValue visit(RuntimeEnvironment environment, ListAccessNode node);
     RTValue visit(RuntimeEnvironment environment, AssignmentExpressionNode node);
     RTValue visit(RuntimeEnvironment environment, AssignmentStatementNode node);
     RTValue visit(RuntimeEnvironment environment, BinaryOperationNode node);
@@ -15,7 +15,6 @@ public interface RuntimeVisitor {
     RTValue visit(RuntimeEnvironment environment, BreakNode node);
     RTValue visit(RuntimeEnvironment environment, CallNode node);
     RTValue visit(RuntimeEnvironment environment, ContinueNode node);
-    RTValue visit(RuntimeEnvironment environment, ExtFunctionDefinitionNode node);
     RTValue visit(RuntimeEnvironment environment, FunctionDefinitionNode node);
     RTValue visit(RuntimeEnvironment environment, IdentifierNode node);
     RTValue visit(RuntimeEnvironment environment, IfNode node);

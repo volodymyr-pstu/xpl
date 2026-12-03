@@ -12,4 +12,9 @@ public class RTNothingValue extends RTValue {
         return new RTNothingValue();
     }
 
+    @Override
+    public String toString() {
+        return "nothing";
+    }
+
 }
