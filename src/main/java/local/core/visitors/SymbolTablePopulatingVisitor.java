@@ -141,7 +141,7 @@ public class SymbolTablePopulatingVisitor implements BaseVisitor {
     @Override
     public void visit(VariableDefinitionNode node) {
         final IdentifierNode identifier = node.getName();
-        final Symbol symbol = new Symbol(identifier.getName(), node.getType(), identifier);
+        final Symbol symbol = new Symbol(identifier.getName(), node.getType(), node);
         currentScope.define(symbol);
         identifier.setSymbol(symbol);
     }

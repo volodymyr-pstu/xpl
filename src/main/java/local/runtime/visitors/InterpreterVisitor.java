@@ -6,8 +6,6 @@ import local.core.api.functions.Function1;
 import local.core.ast.*;
 import local.core.scopes.FunctionSymbol;
 import local.core.scopes.Symbol;
-import local.core.type.Type;
-import local.core.visitors.TypeCheckerException;
 import local.runtime.RuntimeEnvironment;
 import local.runtime.values.*;
 
@@ -130,8 +128,9 @@ public class InterpreterVisitor implements RuntimeVisitor {
 
     @Override
     public RTValue visit(RuntimeEnvironment environment, BlockNode node) {
+        RuntimeEnvironment newEnvironment = new RuntimeEnvironment(environment);
         for (StatementNode statement : node.getStatements()) {
-            statement.visit(environment, this);
+            statement.visit(newEnvironment, this);
         }
         return null;
     }
@@ -149,12 +148,19 @@ public class InterpreterVisitor implements RuntimeVisitor {
     @Override
     public RTValue visit(RuntimeEnvironment environment, CallNode node) {
         final ExpressionNode expressionNode = node.getCallee();
-        final Symbol symbol = ((IdentifierNode) expressionNode).getSymbol();
+        final Symbol symbol = expressionNode.getSymbol();
         final FunctionSymbol functionSymbol = (FunctionSymbol) symbol;
         switch (functionSymbol.getTypeFunctionSymbol()) {
             case GENERAL: {
-                // TODO: Implement this
-            } break;
+                RuntimeEnvironment newEnvironment = new RuntimeEnvironment(environment);
+                List<Symbol> formalArgs = functionSymbol.getArguments();
+                List<ExpressionNode> actualArgs = node.getArgs();
+                for (int i = 0; i < formalArgs.size(); i++) {
+                    newEnvironment.setValue(formalArgs.get(i).getName(), actualArgs.get(i).visit(environment, this));
+                }
+                FunctionDefinitionNode functionDefinitionNode = (FunctionDefinitionNode) symbol.getDefinitionNode();
+                return callGeneralFunction(newEnvironment, functionDefinitionNode.getStatements());
+            }
             case BUILTIN: {
                 BaseFunction builtinFunction = environment.getBuiltinFunction(functionSymbol.getName());
                 List<RTValue> args = new LinkedList<>();
@@ -220,7 +226,7 @@ public class InterpreterVisitor implements RuntimeVisitor {
 
     @Override
     public RTValue visit(RuntimeEnvironment environment, ReturnNode node) {
-        return null;
+        return node.getExpression().visit(environment, this);
     }
 
     @Override
@@ -273,6 +279,15 @@ public class InterpreterVisitor implements RuntimeVisitor {
         }
 
         return null;
+    }
+
+    private RTValue callGeneralFunction(RuntimeEnvironment environment, List<StatementNode> statements) {
+        RuntimeEnvironment newEnvironment = new RuntimeEnvironment(environment);
+        RTValue result = null;
+        for (StatementNode statement : statements) {
+            result = statement.visit(newEnvironment, this);
+        }
+        return result;
     }
 
 }

@@ -3,7 +3,6 @@ package local.core.visitors;
 import local.core.ast.*;
 import local.core.scopes.FunctionSymbol;
 import local.core.scopes.Symbol;
-import local.core.scopes.TypeFunctionSymbol;
 import local.core.type.*;
 
 import java.util.List;
@@ -35,6 +34,12 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
             Type listType = ((ListAccessNode) leftExpression).visit(this);
             if (typeChecker.checkEqualityTypes(listType, new AnyType())) {
                 throw new TypeCheckerException("You can't assign a value to an list of anytype");
+            }
+        }
+        if (leftExpression instanceof IdentifierNode) {
+            VariableDefinitionNode variableDefinitionNode = (VariableDefinitionNode) leftExpression.getSymbol().getDefinitionNode();
+            if (variableDefinitionNode.isConst()) {
+                throw new TypeCheckerException("You can't assign a value to a constant");
             }
         }
         if (!typeChecker.checkAssignableTypes(leftExpressionType, rightExpressionType)) {

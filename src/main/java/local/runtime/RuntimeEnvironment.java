@@ -9,11 +9,11 @@ import java.util.Map;
 public class RuntimeEnvironment {
 
     private final Map<String, RTValue> values = new HashMap<>();
-    private final RuntimeEnvironment enclosingScope;
+    private final RuntimeEnvironment enclosingEnvironment;
     private final Map<String, BaseFunction> builtinFunctions = new HashMap<>();
 
-    public RuntimeEnvironment(RuntimeEnvironment enclosingScope) {
-        this.enclosingScope = enclosingScope;
+    public RuntimeEnvironment(RuntimeEnvironment enclosingEnvironment) {
+        this.enclosingEnvironment = enclosingEnvironment;
     }
 
     public RuntimeEnvironment() {
@@ -25,8 +25,8 @@ public class RuntimeEnvironment {
         if (value != null) {
             return value;
         } else {
-            if (enclosingScope != null) {
-                return enclosingScope.getValue(name);
+            if (enclosingEnvironment != null) {
+                return enclosingEnvironment.getValue(name);
             } else {
                 return null;
             }
@@ -46,6 +46,14 @@ public class RuntimeEnvironment {
     }
 
     public BaseFunction getBuiltinFunction(String name) {
+        if (!builtinFunctions.containsKey(name)) {
+            if (enclosingEnvironment != null) {
+                return enclosingEnvironment.getBuiltinFunction(name);
+            } else {
+                return null;
+            }
+        }
+
         return builtinFunctions.get(name);
     }
 

@@ -36,27 +36,33 @@ public class Main {
                 return;
             }
 
+            // Lexer
             final Lexer lexer = new Lexer(content);
             final List<Token> tokens = lexer.getTokens();
+            // Parser
             final Parser parser = new Parser();
             parser.register(new ExtensionExample());
             final ProgramNode program = parser.parse(tokens);
+            // Create global scope and define built-in functions
             final GlobalScope globalScope = new GlobalScope();
             globalScope.defineBuiltinFunction(new FunctionPrint());
             globalScope.defineBuiltinFunction(new FunctionSquare());
+            // 1st pass for symbol table visitor
             final SymbolTablePopulatingVisitor symbolTablePopulatingVisitor = new SymbolTablePopulatingVisitor(globalScope);
             program.visit(symbolTablePopulatingVisitor);
+            // 2nd pass for symbol table visitor
             final SymbolTableResolvingVisitor symbolTableResolvingVisitor = new SymbolTableResolvingVisitor(globalScope);
             program.visit(symbolTableResolvingVisitor);
+            // Type checking
             TypeChecker typeChecker = new DefaultTypeChecker();
             final TypeCheckerVisitor typeCheckerVisitor = new TypeCheckerVisitor(typeChecker);
             program.visit(typeCheckerVisitor);
+            // Run tree-based interpreter
             final InterpreterVisitor interpreterVisitor = new InterpreterVisitor();
             final RuntimeEnvironment globalEnvironment = new RuntimeEnvironment();
             globalEnvironment.registerBuiltinFunction(new FunctionPrint());
             globalEnvironment.registerBuiltinFunction(new FunctionSquare());
             program.visit(globalEnvironment, interpreterVisitor);
-            System.out.println();
         } catch (IOException e) {
             System.err.println("File exception: " + e.getMessage());
         } catch (LexerException e) {
