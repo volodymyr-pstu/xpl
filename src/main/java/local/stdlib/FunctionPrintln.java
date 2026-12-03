@@ -1,0 +1,35 @@
+package local.stdlib;
+
+import local.core.api.functions.Function1;
+import local.core.type.AnyType;
+import local.core.type.Type;
+import local.core.type.VoidType;
+import local.runtime.values.RTNothingValue;
+import local.runtime.values.RTValue;
+
+import java.util.List;
+
+public class FunctionPrintln extends Function1 {
+
+    @Override
+    public RTValue call(RTValue arg1) {
+        System.out.println(arg1.toString());
+        return new RTNothingValue();
+    }
+
+    @Override
+    public String getName() {
+        return "println";
+    }
+
+    @Override
+    public Type getReturnType() {
+        return new VoidType();
+    }
+
+    @Override
+    public List<Type> getFormalArgsType() {
+        return List.of(new AnyType());
+    }
+
+}

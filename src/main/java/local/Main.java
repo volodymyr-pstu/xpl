@@ -14,6 +14,7 @@ import local.extensions.ExtensionExample;
 import local.runtime.RuntimeEnvironment;
 import local.runtime.visitors.InterpreterVisitor;
 import local.stdlib.FunctionPrint;
+import local.stdlib.FunctionPrintln;
 import local.stdlib.FunctionSquare;
 import local.utils.FilesReader;
 
@@ -46,6 +47,7 @@ public class Main {
             // Create global scope and define built-in functions
             final GlobalScope globalScope = new GlobalScope();
             globalScope.defineBuiltinFunction(new FunctionPrint());
+            globalScope.defineBuiltinFunction(new FunctionPrintln());
             globalScope.defineBuiltinFunction(new FunctionSquare());
             // 1st pass for symbol table visitor
             final SymbolTablePopulatingVisitor symbolTablePopulatingVisitor = new SymbolTablePopulatingVisitor(globalScope);
@@ -61,6 +63,7 @@ public class Main {
             final InterpreterVisitor interpreterVisitor = new InterpreterVisitor();
             final RuntimeEnvironment globalEnvironment = new RuntimeEnvironment();
             globalEnvironment.registerBuiltinFunction(new FunctionPrint());
+            globalEnvironment.registerBuiltinFunction(new FunctionPrintln());
             globalEnvironment.registerBuiltinFunction(new FunctionSquare());
             program.visit(globalEnvironment, interpreterVisitor);
         } catch (IOException e) {
