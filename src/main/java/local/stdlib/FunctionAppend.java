@@ -1,0 +1,51 @@
+package local.stdlib;
+
+import local.core.api.functions.Function2;
+import local.core.type.*;
+import local.runtime.FunctionBuiltInException;
+import local.runtime.values.RTListValue;
+import local.runtime.values.RTNothingValue;
+import local.runtime.values.RTValue;
+
+import java.util.List;
+
+public class FunctionAppend extends Function2 {
+
+    private TypeChecker typeChecker;
+
+    public FunctionAppend(TypeChecker typeChecker) {
+        this.typeChecker = typeChecker;
+    }
+
+    @Override
+    public RTValue call(RTValue arg1, RTValue arg2) {
+        if (arg1 instanceof RTListValue) {
+            final RTListValue listValue = (RTListValue) arg1;
+            final Type listType = ((ListType) arg1.getType()).getListType();
+            if (typeChecker.checkEqualityTypes(listType, arg2.getType())) {
+                listValue.addValue(arg2);
+            } else {
+                throw new FunctionBuiltInException(getName(), "Type of the second argument must be the same as an array type");
+            }
+        } else {
+            throw new FunctionBuiltInException(getName(), "First argument must be an array");
+        }
+        return new RTNothingValue();
+    }
+
+    @Override
+    public String getName() {
+        return "append";
+    }
+
+    @Override
+    public Type getReturnType() {
+        return new VoidType();
+    }
+
+    @Override
+    public List<Type> getFormalArgsType() {
+        return List.of(new ListType(new AnyType()), new AnyType());
+    }
+
+}

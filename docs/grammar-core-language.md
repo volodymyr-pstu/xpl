@@ -77,35 +77,3 @@ DIGIT ::= 0|...|9
 
 STRING-CHARACTER ::= any character except quotation mark
 ```
-
-## Type system
-
-There are types:
-- `string` - strings (e.g.: "abc").
-- `number` - numbers (e.g.: 1, 2, 4.0, 5.0). Internal implementation: `double`.
-- `boolean` - boolean values `true` or `false`.
-- `list<T>` - list of values of the same type. `list<anytype>` is readonly list.
-- `nullable<T>` - nullable type. Type can't be nullable inside nullable. Nullable type can accept value of type T or value `null`.
-- `struct<field_name_1: T1, field_name_2: T2, field_name_n: Tn>` - structure with defined fields.
-- `anytype` - represent value of any type.
-- `void` - value of this type return function.
-
-## Bult-in functions
-
-> `<structure>`, `<value>`, `<field>`, `<list>` etc. - is a placeholder.
-
-`keys(<structure>)` - get structures' fields as list.
-
-`typeof(<value>)` - get type of value as string.
-
-`length(<list>)` - get length of list.
-
-`has(<structure>, <field>)` - check existing field (as string) in structure.
-
-`get(<structure>, <field>)` - get value of field from structure.
-
-`put(<structure>, <field>, <value>)` - put value of field for structure.
-
-`isNull(<value>)` - check if current value is null.
-
-`print(<value>)` - print value.

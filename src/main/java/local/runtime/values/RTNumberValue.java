@@ -21,6 +21,9 @@ public class RTNumberValue extends RTValue {
 
     @Override
     public String toString() {
+        if (value == (long) value) {
+            return String.valueOf((long) value);
+        }
         return String.valueOf(value);
     }
 

@@ -3,9 +3,13 @@ package local.runtime.visitors;
 import local.core.api.functions.BaseFunction;
 import local.core.api.functions.Function0;
 import local.core.api.functions.Function1;
+import local.core.api.functions.Function2;
 import local.core.ast.*;
 import local.core.scopes.FunctionSymbol;
 import local.core.scopes.Symbol;
+import local.core.type.ListType;
+import local.core.type.StructType;
+import local.core.type.Type;
 import local.runtime.RuntimeEnvironment;
 import local.runtime.values.*;
 
@@ -16,8 +20,8 @@ public class InterpreterVisitor implements RuntimeVisitor {
 
     @Override
     public RTValue visit(RuntimeEnvironment environment, ListAccessNode node) {
-        RTValue value = node.getList().visit(environment, this);
-        RTValue index = node.getIndex().visit(environment, this);
+        final RTValue value = node.getList().visit(environment, this);
+        final RTValue index = node.getIndex().visit(environment, this);
         if ((value instanceof RTListValue) && (index instanceof RTNumberValue)) {
             return ((RTListValue) value).getValue((int) ((RTNumberValue) index).getValue());
         } else {
@@ -27,21 +31,29 @@ public class InterpreterVisitor implements RuntimeVisitor {
 
     @Override
     public RTValue visit(RuntimeEnvironment environment, AssignmentExpressionNode node) {
-        RTValue rightValue = node.getRightExpression().visit(environment, this);
+        final RTValue rightValue = node.getRightExpression().visit(environment, this);
         final ExpressionNode leftExpression = node.getLeftExpression();
         if (leftExpression instanceof IdentifierNode) {
             final IdentifierNode identifierNode = (IdentifierNode) leftExpression;
             environment.setValue(identifierNode.getName(), rightValue);
         } else if (leftExpression instanceof ListAccessNode) {
-            // TODO: Implement this
-            /*final ListAccessNode listAccessNode = (ListAccessNode) leftExpression;
-            RTValue value = listAccessNode.getList().visit(environment, this);
-            RTValue index = listAccessNode.getIndex().visit(environment, this);
+            final ListAccessNode listAccessNode = (ListAccessNode) leftExpression;
+            final RTValue value = listAccessNode.getList().visit(environment, this);
+            final RTValue index = listAccessNode.getIndex().visit(environment, this);
             if ((value instanceof RTListValue) && (index instanceof RTNumberValue)) {
                 ((RTListValue) value).setValue((int) ((RTNumberValue) index).getValue(), rightValue);
-            }*/
+            } else {
+                throw new InterpreterException("Index for an array must be a number");
+            }
         } else if (leftExpression instanceof StructFieldAccessNode) {
-            // TODO: Implement this
+            final StructFieldAccessNode structFieldAccessNode = ((StructFieldAccessNode) leftExpression);
+            IdentifierNode identifierNode = structFieldAccessNode.getField();
+            final RTValue struct = structFieldAccessNode.getStruct().visit(environment, this);
+            if (struct instanceof RTStructValue) {
+                ((RTStructValue) struct).setValue(identifierNode.getName(), rightValue);
+            } else {
+                throw new InterpreterException(structFieldAccessNode.getStruct() + " is not a structure");
+            }
         } else {
             throw new InterpreterException(leftExpression + " is not lvalue");
         }
@@ -128,7 +140,7 @@ public class InterpreterVisitor implements RuntimeVisitor {
 
     @Override
     public RTValue visit(RuntimeEnvironment environment, BlockNode node) {
-        RuntimeEnvironment newEnvironment = new RuntimeEnvironment(environment);
+        final RuntimeEnvironment newEnvironment = new RuntimeEnvironment(environment);
         for (StatementNode statement : node.getStatements()) {
             statement.visit(newEnvironment, this);
         }
@@ -198,7 +210,17 @@ public class InterpreterVisitor implements RuntimeVisitor {
 
     @Override
     public RTValue visit(RuntimeEnvironment environment, NewOperationNode node) {
-        return null;
+        final Type type = node.getType();
+        switch (type.getTypeId()) {
+            case LIST: {
+                return new RTListValue((ListType) type);
+            }
+            case STRUCT: {
+                return new RTStructValue((StructType) type);
+            }
+            default:
+                throw new InterpreterException("You can apply 'new' only for list or structure");
+        }
     }
 
     @Override
@@ -236,7 +258,18 @@ public class InterpreterVisitor implements RuntimeVisitor {
 
     @Override
     public RTValue visit(RuntimeEnvironment environment, StructFieldAccessNode node) {
-        return null;
+        final RTValue struct = node.getStruct().visit(environment, this);
+        IdentifierNode identifierNode = node.getField();
+        if (struct instanceof RTStructValue) {
+            RTValue value = ((RTStructValue) struct).getValue(identifierNode.getName());
+            if (value != null) {
+                return value;
+            } else {
+                throw new InterpreterException("The field '" + identifierNode.getName() + "' of the structure '" + node.getStruct() + "' is not initialized");
+            }
+        } else {
+            throw new InterpreterException(node.getStruct() + " is not a structure");
+        }
     }
 
     @Override
@@ -269,20 +302,22 @@ public class InterpreterVisitor implements RuntimeVisitor {
 
     private RTValue callBuiltinFunction(BaseFunction function, List<RTValue> args) {
         if (args.size() == 0) {
-            Function0 function0 = (Function0) function;
-            return function0.call();
+            return ((Function0) function).call();
         }
 
         if (args.size() == 1) {
-            Function1 function1 = (Function1) function;
-            return function1.call(args.get(0));
+            return ((Function1) function).call(args.get(0));
+        }
+
+        if (args.size() == 2) {
+            return ((Function2) function).call(args.get(0), args.get(1));
         }
 
         return null;
     }
 
     private RTValue callGeneralFunction(RuntimeEnvironment environment, List<StatementNode> statements) {
-        RuntimeEnvironment newEnvironment = new RuntimeEnvironment(environment);
+        final RuntimeEnvironment newEnvironment = new RuntimeEnvironment(environment);
         RTValue result = null;
         for (StatementNode statement : statements) {
             result = statement.visit(newEnvironment, this);

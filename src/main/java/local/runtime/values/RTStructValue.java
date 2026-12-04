@@ -3,44 +3,39 @@ package local.runtime.values;
 import local.core.type.StructField;
 import local.core.type.StructType;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class RTStructValue extends RTValue {
 
-    private final List<RTValue> values;
     private final List<StructField> fields;
-    private final Map<String, Integer> fieldsIndexes = new HashMap<>();
+    private Map<String, RTValue> fieldsAndValues = new HashMap<>();
 
-    public RTStructValue(List<RTValue> values, List<StructField> fields) {
-        super(new StructType(fields));
-        this.values = values;
-        this.fields = fields;
-        for (int i = 0; i < fields.size(); i++) {
-            final StructField field = fields.get(i);
-            fieldsIndexes.put(field.getName(), i);
-        }
+    public RTStructValue(StructType structType) {
+        super(structType);
+        this.fields = structType.getFields();
     }
 
     public RTValue getValue(String name) {
-        return values.get(fieldsIndexes.get(name));
+        return fieldsAndValues.get(name);
     }
 
     public void setValue(String name, RTValue value) {
-        values.set(fieldsIndexes.get(name), value);
+        fieldsAndValues.put(name, value);
     }
 
     @Override
     public RTValue copy() {
-        final List<RTValue> newListValues = new ArrayList<>();
+        final Map<String, RTValue> newFieldsAndValues = new HashMap<>();
 
-        for (RTValue value : values) {
-            newListValues.add(value.copy());
+        for (StructField field : fields) {
+            newFieldsAndValues.put(field.getName(), fieldsAndValues.get(field.getName()).copy());
         }
 
-        return new RTStructValue(newListValues, fields);
+        RTStructValue newStructure = new RTStructValue((StructType) type);
+        newStructure.fieldsAndValues = newFieldsAndValues;
+        return newStructure;
     }
 
     @Override
@@ -48,9 +43,10 @@ public class RTStructValue extends RTValue {
         StringBuilder sb = new StringBuilder();
         sb.append("{ ");
         for (int i = 0; i < fields.size(); i++) {
-            sb.append(fields.get(0).getName());
+            String fieldName = fields.get(i).getName();
+            sb.append(fieldName);
             sb.append(":");
-            sb.append(values.get(i));
+            sb.append(fieldsAndValues.get(fieldName));
             if (i < fields.size() - 1) {
                 sb.append(", ");
             }
