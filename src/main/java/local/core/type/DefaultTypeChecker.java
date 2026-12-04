@@ -7,7 +7,7 @@ public class DefaultTypeChecker implements TypeChecker {
     @Override
     public boolean checkAssignableTypes(Type dstType, Type srcType) {
         if ((dstType == null) || (srcType == null)) {
-            throw new RuntimeException("Unknown type");
+            return false;
         }
 
         if (dstType.getTypeId() == TypeId.ANYTYPE) {
@@ -23,13 +23,28 @@ public class DefaultTypeChecker implements TypeChecker {
         if ((dstType.getTypeId() == TypeId.NULLABLE) && (srcType.getTypeId() == TypeId.NULLABLE)) {
             final NullableType nullableTypeLeft = (NullableType) dstType;
             final NullableType nullableTypeRight = (NullableType) srcType;
-            if (
-                    (nullableTypeLeft.getNullableType().getTypeId() == TypeId.NULLABLE) ||
-                            (nullableTypeRight.getNullableType().getTypeId() == TypeId.NULLABLE)
-            ) {
+
+            // nullable<nullable<T>> is forbidden
+            if (nullableTypeLeft.getNullableType().getTypeId() == TypeId.NULLABLE) {
                 return false;
             }
+
+            // It is the 'null' value. Null value does not have nullable type.
+            if (nullableTypeRight.getNullableType() == null) {
+                return true;
+            }
+
+            // nullable<nullable<T>> is forbidden
+            if (nullableTypeRight.getNullableType().getTypeId() == TypeId.NULLABLE) {
+                return false;
+            }
+
             return checkAssignableTypes(nullableTypeLeft.getNullableType(), nullableTypeRight.getNullableType());
+        }
+
+        if ((dstType.getTypeId() == TypeId.NULLABLE) && (srcType.getTypeId() != TypeId.NULLABLE)) {
+            final NullableType nullableTypeLeft = (NullableType) dstType;
+            return checkAssignableTypes(nullableTypeLeft.getNullableType(), srcType);
         }
 
         if (
@@ -67,7 +82,7 @@ public class DefaultTypeChecker implements TypeChecker {
     @Override
     public boolean checkEqualityTypes(Type leftType, Type rightType) {
         if ((leftType == null) || (rightType == null)) {
-            throw new RuntimeException("Unknown type");
+            return false;
         }
 
         if ((leftType.getTypeId() == TypeId.LIST) && (rightType.getTypeId() == TypeId.LIST)) {
@@ -79,12 +94,22 @@ public class DefaultTypeChecker implements TypeChecker {
         if ((leftType.getTypeId() == TypeId.NULLABLE) && (rightType.getTypeId() == TypeId.NULLABLE)) {
             final NullableType nullableTypeLeft = (NullableType) leftType;
             final NullableType nullableTypeRight = (NullableType) rightType;
-            if (
-                    (nullableTypeLeft.getNullableType().getTypeId() == TypeId.NULLABLE) ||
-                            (nullableTypeRight.getNullableType().getTypeId() == TypeId.NULLABLE)
-            ) {
+
+            // nullable<nullable<T>> is forbidden
+            if (nullableTypeLeft.getNullableType().getTypeId() == TypeId.NULLABLE) {
                 return false;
             }
+
+            // It is the 'null' value. Null value does not have nullable type.
+            if (nullableTypeRight.getNullableType() == null) {
+                return true;
+            }
+
+            // nullable<nullable<T>> is forbidden
+            if (nullableTypeRight.getNullableType().getTypeId() == TypeId.NULLABLE) {
+                return false;
+            }
+
             return checkEqualityTypes(nullableTypeLeft.getNullableType(), nullableTypeRight.getNullableType());
         }
 

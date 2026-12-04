@@ -10,10 +10,10 @@ function isOdd(n: number): string {
     }
 }
 
-const x: number = 1;
+var x: nullable<number> = null;
+println(x);
 x = 3;
 println(x);
-println(isOdd(x));
 
 function changeList(arr: list<number>): void {
     append(arr, 1);
