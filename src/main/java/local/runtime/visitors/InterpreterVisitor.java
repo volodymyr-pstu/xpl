@@ -16,15 +16,17 @@ import java.util.List;
 
 public class InterpreterVisitor implements RuntimeVisitor {
 
+    private final TypeChecker typeChecker;
+
+    public InterpreterVisitor(TypeChecker typeChecker) {
+        this.typeChecker = typeChecker;
+    }
+
     @Override
     public RTValue visit(RuntimeEnvironment environment, ListAccessNode node) {
         final RTValue value = node.getList().visit(environment, this);
         final RTValue index = node.getIndex().visit(environment, this);
-        if ((value instanceof RTListValue) && (index instanceof RTNumberValue)) {
-            return ((RTListValue) value).getValue((int) ((RTNumberValue) index).getValue());
-        } else {
-            throw new InterpreterException(node.getList() + " is not an list");
-        }
+        return ((RTListValue) value).getValue((int) ((RTNumberValue) index).getValue());
     }
 
     @Override
@@ -38,20 +40,12 @@ public class InterpreterVisitor implements RuntimeVisitor {
             final ListAccessNode listAccessNode = (ListAccessNode) leftExpression;
             final RTValue value = listAccessNode.getList().visit(environment, this);
             final RTValue index = listAccessNode.getIndex().visit(environment, this);
-            if ((value instanceof RTListValue) && (index instanceof RTNumberValue)) {
-                ((RTListValue) value).setValue((int) ((RTNumberValue) index).getValue(), rightValue);
-            } else {
-                throw new InterpreterException("Index for an array must be a number");
-            }
+            ((RTListValue) value).setValue((int) ((RTNumberValue) index).getValue(), rightValue);
         } else if (leftExpression instanceof StructFieldAccessNode) {
             final StructFieldAccessNode structFieldAccessNode = ((StructFieldAccessNode) leftExpression);
             IdentifierNode identifierNode = structFieldAccessNode.getField();
             final RTValue struct = structFieldAccessNode.getStruct().visit(environment, this);
-            if (struct instanceof RTStructValue) {
-                ((RTStructValue) struct).setValue(identifierNode.getName(), rightValue);
-            } else {
-                throw new InterpreterException(structFieldAccessNode.getStruct() + " is not a structure");
-            }
+            ((RTStructValue) struct).setValue(identifierNode.getName(), rightValue);
         } else {
             throw new InterpreterException(leftExpression + " is not lvalue");
         }
@@ -83,50 +77,42 @@ public class InterpreterVisitor implements RuntimeVisitor {
             case GREATER_EQ:
             case EQ:
             case NOT_EQ: {
-                if ((leftValue instanceof RTNumberValue) && (rightValue instanceof RTNumberValue)) {
-                    final double leftNumberValue = ((RTNumberValue) leftValue).getValue();
-                    final double rightNumberValue = ((RTNumberValue) rightValue).getValue();
-                    switch (operator) {
-                        case ADD:
-                            return new RTNumberValue(leftNumberValue + rightNumberValue);
-                        case SUB:
-                            return new RTNumberValue(leftNumberValue - rightNumberValue);
-                        case MUL:
-                            return new RTNumberValue(leftNumberValue * rightNumberValue);
-                        case DIV:
-                            return new RTNumberValue(leftNumberValue / rightNumberValue);
-                        case MOD:
-                            return new RTNumberValue(leftNumberValue % rightNumberValue);
-                        case LESS:
-                            return new RTBooleanValue(leftNumberValue < rightNumberValue);
-                        case LESS_EQ:
-                            return new RTBooleanValue(leftNumberValue <= rightNumberValue);
-                        case GREATER:
-                            return new RTBooleanValue(leftNumberValue > rightNumberValue);
-                        case GREATER_EQ:
-                            return new RTBooleanValue(leftNumberValue >= rightNumberValue);
-                        case EQ:
-                            return new RTBooleanValue(leftNumberValue == rightNumberValue);
-                        case NOT_EQ:
-                            return new RTBooleanValue(leftNumberValue != rightNumberValue);
-                    }
-                } else {
-                    throw new InterpreterException(node.getLeftExpression() + " or " + node.getRightExpression() + " is not a number");
+                final double leftNumberValue = ((RTNumberValue) leftValue).getValue();
+                final double rightNumberValue = ((RTNumberValue) rightValue).getValue();
+                switch (operator) {
+                    case ADD:
+                        return new RTNumberValue(leftNumberValue + rightNumberValue);
+                    case SUB:
+                        return new RTNumberValue(leftNumberValue - rightNumberValue);
+                    case MUL:
+                        return new RTNumberValue(leftNumberValue * rightNumberValue);
+                    case DIV:
+                        return new RTNumberValue(leftNumberValue / rightNumberValue);
+                    case MOD:
+                        return new RTNumberValue(leftNumberValue % rightNumberValue);
+                    case LESS:
+                        return new RTBooleanValue(leftNumberValue < rightNumberValue);
+                    case LESS_EQ:
+                        return new RTBooleanValue(leftNumberValue <= rightNumberValue);
+                    case GREATER:
+                        return new RTBooleanValue(leftNumberValue > rightNumberValue);
+                    case GREATER_EQ:
+                        return new RTBooleanValue(leftNumberValue >= rightNumberValue);
+                    case EQ:
+                        return new RTBooleanValue(leftNumberValue == rightNumberValue);
+                    case NOT_EQ:
+                        return new RTBooleanValue(leftNumberValue != rightNumberValue);
                 }
             } break;
             case AND:
             case OR: {
-                if ((leftValue instanceof RTBooleanValue) && (rightValue instanceof RTBooleanValue)) {
-                    final boolean leftBooleanValue = ((RTBooleanValue) leftValue).getValue();
-                    final boolean rightBooleanValue = ((RTBooleanValue) rightValue).getValue();
-                    switch (operator) {
-                        case AND:
-                            return new RTBooleanValue(leftBooleanValue && rightBooleanValue);
-                        case OR:
-                            return new RTBooleanValue(leftBooleanValue || rightBooleanValue);
-                    }
-                } else {
-                    throw new InterpreterException(node.getLeftExpression() + " or " + node.getRightExpression() + " is not a number");
+                final boolean leftBooleanValue = ((RTBooleanValue) leftValue).getValue();
+                final boolean rightBooleanValue = ((RTBooleanValue) rightValue).getValue();
+                switch (operator) {
+                    case AND:
+                        return new RTBooleanValue(leftBooleanValue && rightBooleanValue);
+                    case OR:
+                        return new RTBooleanValue(leftBooleanValue || rightBooleanValue);
                 }
             } break;
             default:
@@ -211,20 +197,16 @@ public class InterpreterVisitor implements RuntimeVisitor {
 
     @Override
     public RTValue visit(RuntimeEnvironment environment, IfNode node) {
-        RTValue value = node.getCondition().visit(environment, this);
+        final RTValue value = node.getCondition().visit(environment, this);
+        final boolean conditionValue = ((RTBooleanValue) value).getValue();
 
-        if (value instanceof RTBooleanValue) {
-            boolean conditionValue = ((RTBooleanValue) value).getValue();
-            if (conditionValue) {
-                node.getThenStatement().visit(environment, this);
-            } else {
-                StatementNode elseStatement = node.getElseStatement();
-                if (elseStatement != null) {
-                    elseStatement.visit(environment, this);
-                }
-            }
+        if (conditionValue) {
+            node.getThenStatement().visit(environment, this);
         } else {
-            throw new InterpreterException("Condition for 'while' must be boolean type");
+            StatementNode elseStatement = node.getElseStatement();
+            if (elseStatement != null) {
+                elseStatement.visit(environment, this);
+            }
         }
 
         return null;
@@ -290,27 +272,39 @@ public class InterpreterVisitor implements RuntimeVisitor {
     public RTValue visit(RuntimeEnvironment environment, StructFieldAccessNode node) {
         final RTValue struct = node.getStruct().visit(environment, this);
         IdentifierNode identifierNode = node.getField();
-        if (struct instanceof RTStructValue) {
-            RTValue value = ((RTStructValue) struct).getValue(identifierNode.getName());
-            if (value != null) {
-                return value;
-            } else {
-                throw new InterpreterException("The field '" + identifierNode.getName() + "' of the structure '" + node.getStruct() + "' is not initialized");
-            }
+        RTValue value = ((RTStructValue) struct).getValue(identifierNode.getName());
+        if (value != null) {
+            return value;
         } else {
-            throw new InterpreterException(node.getStruct() + " is not a structure");
+            throw new InterpreterException("The field '" + identifierNode.getName() + "' of the structure '" + node.getStruct() + "' is not initialized");
         }
     }
 
     @Override
     public RTValue visit(RuntimeEnvironment environment, TernaryOperatorNode node) {
-        // TODO: Implement this
-        return null;
+        final RTValue conditionValue = node.getCondition().visit(environment, this);
+        final boolean condition = ((RTBooleanValue) conditionValue).getValue();
+        RTValue thenValue = node.getThenExpression().visit(environment, this);
+        RTValue elseValue = node.getElseExpression().visit(environment, this);
+        return condition ? thenValue : elseValue;
     }
 
     @Override
     public RTValue visit(RuntimeEnvironment environment, TypeOperationNode node) {
-        // TODO: Implement this
+        switch (node.getOperator()) {
+            case IS: {
+                RTValue value = node.getExpression().visit(environment, this);
+                return new RTBooleanValue(typeChecker.checkEqualityTypes(value.getType(), node.getType()));
+            }
+            case AS: {
+                RTValue value = node.getExpression().visit(environment, this);
+                if (typeChecker.checkEqualityTypes(value.getType(), node.getType())) {
+                    return value;
+                } else {
+                    throw new InterpreterException("The value '" + value + "' is not of type '" + node.getType() + "'");
+                }
+            }
+        }
         return null;
     }
 
@@ -319,21 +313,13 @@ public class InterpreterVisitor implements RuntimeVisitor {
         switch (node.getOperator()) {
             case NOT: {
                 final RTValue value = node.getExpression().visit(environment, this);
-                if (value instanceof RTBooleanValue) {
-                    final boolean booleanValue = ((RTBooleanValue) value).getValue();
-                    return new RTBooleanValue(!booleanValue);
-                } else {
-                    throw new InterpreterException("Operator '!' expect a boolean value");
-                }
+                final boolean booleanValue = ((RTBooleanValue) value).getValue();
+                return new RTBooleanValue(!booleanValue);
             }
             case NEG: {
                 final RTValue value = node.getExpression().visit(environment, this);
-                if (value instanceof RTNumberValue) {
-                    final double numberValue = ((RTNumberValue) value).getValue();
-                    return new RTNumberValue(-numberValue);
-                } else {
-                    throw new InterpreterException("Operator '-' expect a number value");
-                }
+                final double numberValue = ((RTNumberValue) value).getValue();
+                return new RTNumberValue(-numberValue);
             }
         }
         return null;
@@ -351,21 +337,17 @@ public class InterpreterVisitor implements RuntimeVisitor {
     public RTValue visit(RuntimeEnvironment environment, WhileNode node) {
         RTValue value = node.getCondition().visit(environment, this);
 
-        if (value instanceof RTBooleanValue) {
-            boolean conditionValue = ((RTBooleanValue) value).getValue();
-            while (conditionValue) {
-                try {
-                    node.getStatement().visit(environment, this);
-                } catch (BreakException e) {
-                    break;
-                } catch (ContinueException ignored) {
-                }
-
-                value = node.getCondition().visit(environment, this);
-                conditionValue = ((RTBooleanValue) value).getValue();
+        boolean conditionValue = ((RTBooleanValue) value).getValue();
+        while (conditionValue) {
+            try {
+                node.getStatement().visit(environment, this);
+            } catch (BreakException e) {
+                break;
+            } catch (ContinueException ignored) {
             }
-        } else {
-            throw new InterpreterException("Condition for 'while' must be boolean type");
+
+            value = node.getCondition().visit(environment, this);
+            conditionValue = ((RTBooleanValue) value).getValue();
         }
 
         return null;

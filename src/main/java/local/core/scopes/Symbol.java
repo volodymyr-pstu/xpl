@@ -48,8 +48,4 @@ public class Symbol {
         return definitionNode;
     }
 
-    public void setDefinitionNode(Node definitionNode) {
-        this.definitionNode = definitionNode;
-    }
-
 }

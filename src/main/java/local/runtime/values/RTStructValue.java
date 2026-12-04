@@ -45,8 +45,9 @@ public class RTStructValue extends RTValue {
         for (int i = 0; i < fields.size(); i++) {
             String fieldName = fields.get(i).getName();
             sb.append(fieldName);
-            sb.append(":");
-            sb.append(fieldsAndValues.get(fieldName));
+            sb.append(": ");
+            RTValue value = fieldsAndValues.get(fieldName);
+            sb.append(value != null ? value : "UNINITIALIZED");
             if (i < fields.size() - 1) {
                 sb.append(", ");
             }

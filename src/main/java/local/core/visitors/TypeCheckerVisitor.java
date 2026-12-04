@@ -4,6 +4,7 @@ import local.core.ast.*;
 import local.core.scopes.FunctionSymbol;
 import local.core.scopes.Symbol;
 import local.core.type.*;
+import local.runtime.visitors.InterpreterException;
 
 import java.util.List;
 
@@ -17,9 +18,13 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
 
     @Override
     public Type visit(ListAccessNode node) {
-        Type type = node.getList().visit(this);
-        if (type instanceof ListType) {
-            return ((ListType) type).getListType();
+        Type listType = node.getList().visit(this);
+        Type indexType = node.getIndex().visit(this);
+        if (listType instanceof ListType) {
+            if (!typeChecker.checkEqualityTypes(indexType, new NumberType())) {
+                throw new InterpreterException("Index for an list must be a number");
+            }
+            return ((ListType) listType).getListType();
         } else {
             throw new TypeCheckerException(node.getList() + " is not an list");
         }
@@ -37,7 +42,7 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
             }
         }
         if (leftExpression instanceof IdentifierNode) {
-            VariableDefinitionNode variableDefinitionNode = (VariableDefinitionNode) leftExpression.getSymbol().getDefinitionNode();
+            IdentifierNode variableDefinitionNode = (IdentifierNode) leftExpression.getSymbol().getDefinitionNode();
             if (variableDefinitionNode.isConst()) {
                 throw new TypeCheckerException("You can't assign a value to a constant");
             }

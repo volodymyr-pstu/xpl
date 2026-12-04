@@ -10,15 +10,41 @@ function isOdd(n: number): string {
     }
 }
 
-var x: number = 0;
-while (x < 3) {
-    if (x == 1) {
-        x = x + 1;
-        continue;
-    }
-    println(x);
-    x = x + 1;
+const x: number = 1;
+x = 3;
+println(x);
+println(isOdd(x));
+
+function changeList(arr: list<number>): void {
+    append(arr, 1);
+    return nothing;
 }
+
+(*
+const a: list<number> = new list<number>;
+println(a);
+changeList(a);
+println(a);
+*)
+
+function changeStructure(user: struct<name: string, age: number>): void {
+    user.name = "Bob";
+    user.age = 20;
+    return nothing;
+}
+
+(*
+const s: struct<name: string, age: number> = new struct<name: string, age: number>;
+println(s);
+changeStructure(s);
+println(s);
+*)
+
+(*
+var x: struct<*> = new struct<name: string, age: number>;
+var x1: struct<name: string, age: number> = x as struct<name: string, age: number>;
+println(x1);
+*)
 
 (*
 var user: struct<name: string, age: number> = new struct<name: string, age: number>;

@@ -19,6 +19,7 @@ public class VariableDefinitionNode extends StatementNode {
                                   Type type,
                                   ExpressionNode expression) {
         this.isConst = isConst;
+        name.setConst(isConst);
         this.name = name;
         this.type = type;
         this.expression = expression;

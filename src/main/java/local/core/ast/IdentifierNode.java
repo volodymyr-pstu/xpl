@@ -10,6 +10,7 @@ import local.runtime.visitors.RuntimeVisitor;
 
 public class IdentifierNode extends ExpressionNode {
 
+    private boolean isConst = false;
     private final String name;
     private Symbol symbol;
 
@@ -32,6 +33,14 @@ public class IdentifierNode extends ExpressionNode {
 
     public void setSymbol(Symbol symbol) {
         this.symbol = symbol;
+    }
+
+    public void setConst(boolean isConst) {
+        this.isConst = isConst;
+    }
+
+    public boolean isConst() {
+        return isConst;
     }
 
     @Override

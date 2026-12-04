@@ -39,8 +39,12 @@ public class StructType extends Type {
         if (fields.isEmpty()) {
             sb.append("*");
         } else {
-            for (StructField structField : fields) {
+            for (int i = 0; i < fields.size(); i++) {
+                StructField structField = fields.get(i);
                 sb.append(structField.toString());
+                if (i < fields.size() - 1) {
+                    sb.append(", ");
+                }
             }
         }
         sb.append(">");

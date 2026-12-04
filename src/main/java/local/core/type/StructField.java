@@ -20,7 +20,7 @@ public class StructField {
 
     @Override
     public String toString() {
-        return name + ":" + type;
+        return name + ": " + type;
     }
 
 }

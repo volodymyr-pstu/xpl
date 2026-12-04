@@ -368,6 +368,9 @@ public class Parser {
         } else if (isCurrentToken(TokenType.FALSE)) {
             moveToNextToken();
             return new BooleanLiteralNode(false);
+        } else if (isCurrentToken(TokenType.NOTHING)) {
+            moveToNextToken();
+            return new NothingLiteralNode();
         } else if (isCurrentToken(TokenType.ID)) {
             final String value = match(TokenType.ID).getValue();
             return new IdentifierNode(value);
