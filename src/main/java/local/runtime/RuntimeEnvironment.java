@@ -34,7 +34,15 @@ public class RuntimeEnvironment {
     }
 
     public void setValue(String name, RTValue value) {
-        values.put(name, value);
+        if (values.containsKey(name)) {
+            values.put(name, value);
+        } else {
+            if (enclosingEnvironment != null) {
+                enclosingEnvironment.setValue(name, value);
+            } else {
+                values.put(name, value);
+            }
+        }
     }
 
     public void registerBuiltinFunction(BaseFunction builtinFunction) {

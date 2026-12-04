@@ -46,4 +46,9 @@ public class IfNode extends StatementNode {
         return visitor.visit(environment, this);
     }
 
+    @Override
+    public String toString() {
+        return "if (" + condition + ")\n" + thenStatement + (elseStatement != null ? "\n" + elseStatement : "");
+    }
+
 }

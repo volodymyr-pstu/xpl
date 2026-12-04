@@ -62,7 +62,14 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
             case SUB:
             case MUL:
             case DIV:
-            case MOD:
+            case MOD: {
+                final Type leftExpressionType = node.getLeftExpression().visit(this);
+                final Type rightExpressionType = node.getRightExpression().visit(this);
+                if ((typeChecker.checkEqualityTypes(leftExpressionType, new NumberType())) &&
+                        (typeChecker.checkEqualityTypes(rightExpressionType, new NumberType()))) {
+                    return new NumberType();
+                }
+            }
             case LESS:
             case LESS_EQ:
             case GREATER:
@@ -73,7 +80,7 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
                 final Type rightExpressionType = node.getRightExpression().visit(this);
                 if ((typeChecker.checkEqualityTypes(leftExpressionType, new NumberType())) &&
                         (typeChecker.checkEqualityTypes(rightExpressionType, new NumberType()))) {
-                    return leftExpressionType;
+                    return new BooleanType();
                 }
             } break;
             case AND:
@@ -82,7 +89,7 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
                 final Type rightExpressionType = node.getLeftExpression().visit(this);
                 if ((typeChecker.checkEqualityTypes(leftExpressionType, new BooleanType())) &&
                         (typeChecker.checkEqualityTypes(rightExpressionType, new BooleanType()))) {
-                    return leftExpressionType;
+                    return new BooleanType();
                 }
             } break;
         }
@@ -162,7 +169,10 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
             throw createTypeMismatchException(node, conditionType, new BooleanType());
         }
         node.getThenStatement().visit(this);
-        node.getElseStatement().visit(this);
+        StatementNode elseStatement = node.getElseStatement();
+        if (elseStatement != null) {
+            elseStatement.visit(this);
+        }
         return null;
     }
 
@@ -249,9 +259,20 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
     @Override
     public Type visit(UnaryOperationNode node) {
         Type typeExpression = node.getExpression().visit(this);
-        if (!typeChecker.checkEqualityTypes(typeExpression, new BooleanType())) {
-            throw createTypeMismatchException(node, typeExpression, new BooleanType());
+
+        switch (node.getOperator()) {
+            case NOT: {
+                if (!typeChecker.checkEqualityTypes(typeExpression, new BooleanType())) {
+                    throw createTypeMismatchException(node, typeExpression, new BooleanType());
+                }
+            }
+            case NEG: {
+                if (!typeChecker.checkEqualityTypes(typeExpression, new NumberType())) {
+                    throw createTypeMismatchException(node, typeExpression, new NumberType());
+                }
+            }
         }
+
         return typeExpression;
     }
 

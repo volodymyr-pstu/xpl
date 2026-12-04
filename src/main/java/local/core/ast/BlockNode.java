@@ -49,7 +49,7 @@ public class BlockNode extends StatementNode {
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
-        sb.append("{");
+        sb.append("{\n");
         for (StatementNode statement : statements) {
             sb.append(statement.toString());
             sb.append("\n");

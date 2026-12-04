@@ -91,7 +91,10 @@ public class SymbolTableResolvingVisitor implements BaseVisitor {
     public void visit(IfNode node) {
         node.getCondition().visit(this);
         node.getThenStatement().visit(this);
-        node.getElseStatement().visit(this);
+        StatementNode elseStatement = node.getElseStatement();
+        if (elseStatement != null) {
+            elseStatement.visit(this);
+        }
     }
 
     @Override

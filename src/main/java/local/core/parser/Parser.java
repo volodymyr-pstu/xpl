@@ -179,11 +179,13 @@ public class Parser {
 
     private StatementNode parseBreak() {
         match(TokenType.BREAK);
+        match(TokenType.SEMICOLON);
         return new BreakNode();
     }
 
     private StatementNode parseContinue() {
         match(TokenType.CONTINUE);
+        match(TokenType.SEMICOLON);
         return new ContinueNode();
     }
 

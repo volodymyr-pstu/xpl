@@ -88,7 +88,10 @@ public class SymbolTablePopulatingVisitor implements BaseVisitor {
     @Override
     public void visit(IfNode node) {
         node.getThenStatement().visit(this);
-        node.getElseStatement().visit(this);
+        StatementNode elseStatement = node.getElseStatement();
+        if (elseStatement != null) {
+            elseStatement.visit(this);
+        }
     }
 
     @Override

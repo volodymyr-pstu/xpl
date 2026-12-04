@@ -7,9 +7,7 @@ import local.core.api.functions.Function2;
 import local.core.ast.*;
 import local.core.scopes.FunctionSymbol;
 import local.core.scopes.Symbol;
-import local.core.type.ListType;
-import local.core.type.StructType;
-import local.core.type.Type;
+import local.core.type.*;
 import local.runtime.RuntimeEnvironment;
 import local.runtime.values.*;
 
@@ -154,7 +152,7 @@ public class InterpreterVisitor implements RuntimeVisitor {
 
     @Override
     public RTValue visit(RuntimeEnvironment environment, BreakNode node) {
-        return null;
+        throw new BreakException();
     }
 
     @Override
@@ -171,7 +169,11 @@ public class InterpreterVisitor implements RuntimeVisitor {
                     newEnvironment.setValue(formalArgs.get(i).getName(), actualArgs.get(i).visit(environment, this));
                 }
                 FunctionDefinitionNode functionDefinitionNode = (FunctionDefinitionNode) symbol.getDefinitionNode();
-                return callGeneralFunction(newEnvironment, functionDefinitionNode.getStatements());
+                RTValue result = callGeneralFunction(newEnvironment, functionDefinitionNode.getStatements());
+                if (result == null) {
+                    throw new InterpreterException("Function '" + functionSymbol.getName() + "' must return a value");
+                }
+                return result;
             }
             case BUILTIN: {
                 BaseFunction builtinFunction = environment.getBuiltinFunction(functionSymbol.getName());
@@ -179,7 +181,11 @@ public class InterpreterVisitor implements RuntimeVisitor {
                 for (ExpressionNode arg : node.getArgs()) {
                     args.add(arg.visit(environment, this));
                 }
-                return callBuiltinFunction(builtinFunction, args);
+                RTValue result = callBuiltinFunction(builtinFunction, args);
+                if (result == null) {
+                    throw new InterpreterException("Function '" + functionSymbol.getName() + "' must return a value");
+                }
+                return result;
             }
             case EXTENSION: {
                 // TODO: Implement this
@@ -190,7 +196,7 @@ public class InterpreterVisitor implements RuntimeVisitor {
 
     @Override
     public RTValue visit(RuntimeEnvironment environment, ContinueNode node) {
-        return null;
+        throw new ContinueException();
     }
 
     @Override
@@ -205,6 +211,22 @@ public class InterpreterVisitor implements RuntimeVisitor {
 
     @Override
     public RTValue visit(RuntimeEnvironment environment, IfNode node) {
+        RTValue value = node.getCondition().visit(environment, this);
+
+        if (value instanceof RTBooleanValue) {
+            boolean conditionValue = ((RTBooleanValue) value).getValue();
+            if (conditionValue) {
+                node.getThenStatement().visit(environment, this);
+            } else {
+                StatementNode elseStatement = node.getElseStatement();
+                if (elseStatement != null) {
+                    elseStatement.visit(environment, this);
+                }
+            }
+        } else {
+            throw new InterpreterException("Condition for 'while' must be boolean type");
+        }
+
         return null;
     }
 
@@ -240,15 +262,23 @@ public class InterpreterVisitor implements RuntimeVisitor {
 
     @Override
     public RTValue visit(RuntimeEnvironment environment, ProgramNode node) {
-        for (StatementNode statement : node.getStatements()) {
-            statement.visit(environment, this);
+        try {
+            for (StatementNode statement : node.getStatements()) {
+                statement.visit(environment, this);
+            }
+        } catch (BreakException e) {
+            throw new InterpreterException("You can't use 'break' outside of 'while' loop");
+        } catch (ContinueException e) {
+            throw new InterpreterException("You can't use 'continue' outside of 'while' loop");
+        } catch (ReturnException e) {
+            throw new InterpreterException("You can't use 'return' outside of functions");
         }
         return null;
     }
 
     @Override
     public RTValue visit(RuntimeEnvironment environment, ReturnNode node) {
-        return node.getExpression().visit(environment, this);
+        throw new ReturnException(node.getExpression().visit(environment, this));
     }
 
     @Override
@@ -274,16 +304,38 @@ public class InterpreterVisitor implements RuntimeVisitor {
 
     @Override
     public RTValue visit(RuntimeEnvironment environment, TernaryOperatorNode node) {
+        // TODO: Implement this
         return null;
     }
 
     @Override
     public RTValue visit(RuntimeEnvironment environment, TypeOperationNode node) {
+        // TODO: Implement this
         return null;
     }
 
     @Override
     public RTValue visit(RuntimeEnvironment environment, UnaryOperationNode node) {
+        switch (node.getOperator()) {
+            case NOT: {
+                final RTValue value = node.getExpression().visit(environment, this);
+                if (value instanceof RTBooleanValue) {
+                    final boolean booleanValue = ((RTBooleanValue) value).getValue();
+                    return new RTBooleanValue(!booleanValue);
+                } else {
+                    throw new InterpreterException("Operator '!' expect a boolean value");
+                }
+            }
+            case NEG: {
+                final RTValue value = node.getExpression().visit(environment, this);
+                if (value instanceof RTNumberValue) {
+                    final double numberValue = ((RTNumberValue) value).getValue();
+                    return new RTNumberValue(-numberValue);
+                } else {
+                    throw new InterpreterException("Operator '-' expect a number value");
+                }
+            }
+        }
         return null;
     }
 
@@ -297,6 +349,25 @@ public class InterpreterVisitor implements RuntimeVisitor {
 
     @Override
     public RTValue visit(RuntimeEnvironment environment, WhileNode node) {
+        RTValue value = node.getCondition().visit(environment, this);
+
+        if (value instanceof RTBooleanValue) {
+            boolean conditionValue = ((RTBooleanValue) value).getValue();
+            while (conditionValue) {
+                try {
+                    node.getStatement().visit(environment, this);
+                } catch (BreakException e) {
+                    break;
+                } catch (ContinueException ignored) {
+                }
+
+                value = node.getCondition().visit(environment, this);
+                conditionValue = ((RTBooleanValue) value).getValue();
+            }
+        } else {
+            throw new InterpreterException("Condition for 'while' must be boolean type");
+        }
+
         return null;
     }
 
@@ -317,11 +388,17 @@ public class InterpreterVisitor implements RuntimeVisitor {
     }
 
     private RTValue callGeneralFunction(RuntimeEnvironment environment, List<StatementNode> statements) {
-        final RuntimeEnvironment newEnvironment = new RuntimeEnvironment(environment);
         RTValue result = null;
-        for (StatementNode statement : statements) {
-            result = statement.visit(newEnvironment, this);
+
+        try {
+            final RuntimeEnvironment newEnvironment = new RuntimeEnvironment(environment);
+            for (StatementNode statement : statements) {
+                statement.visit(newEnvironment, this);
+            }
+        } catch (ReturnException e) {
+            result = e.getValue();
         }
+
         return result;
     }
 
