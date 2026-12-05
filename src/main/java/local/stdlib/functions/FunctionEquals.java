@@ -1,8 +1,7 @@
-package local.stdlib;
+package local.stdlib.functions;
 
 import local.core.api.functions.Function2;
 import local.core.type.*;
-import local.runtime.FunctionBuiltInException;
 import local.runtime.values.RTBooleanValue;
 import local.runtime.values.RTValue;
 

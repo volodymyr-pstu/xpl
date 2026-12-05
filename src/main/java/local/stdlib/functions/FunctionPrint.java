@@ -1,4 +1,4 @@
-package local.stdlib;
+package local.stdlib.functions;
 
 import local.core.api.functions.Function1;
 import local.core.type.AnyType;
@@ -9,27 +9,27 @@ import local.runtime.values.RTValue;
 
 import java.util.List;
 
-public class FunctionPrintln extends Function1 {
+public class FunctionPrint extends Function1 {
 
     private final String libraryPrefix;
 
-    public FunctionPrintln() {
+    public FunctionPrint() {
         this("");
     }
 
-    public FunctionPrintln(String libraryPrefix) {
+    public FunctionPrint(String libraryPrefix) {
         this.libraryPrefix = libraryPrefix;
     }
 
     @Override
     public RTValue call(RTValue arg1) {
-        System.out.println(arg1.toString());
+        System.out.print(arg1.toString());
         return new RTNothingValue();
     }
 
     @Override
     public String getName() {
-        return libraryPrefix + "println";
+        return libraryPrefix + "print";
     }
 
     @Override

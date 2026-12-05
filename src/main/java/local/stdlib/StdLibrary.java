@@ -4,6 +4,7 @@ import local.core.api.BaseLibrary;
 import local.core.api.functions.BaseFunction;
 import local.core.type.DefaultTypeChecker;
 import local.core.type.TypeChecker;
+import local.stdlib.functions.*;
 
 import java.util.List;
 
