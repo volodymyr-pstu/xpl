@@ -27,7 +27,7 @@ public class FunctionEquals extends Function2 {
         if (typeChecker.checkEqualityTypes(arg1.getType(), arg2.getType())) {
             return new RTBooleanValue(arg1.equals(arg2));
         } else {
-            throw new FunctionBuiltInException(getName(), "Type of arguments must be the same type");
+            return new RTBooleanValue(false);
         }
     }
 
