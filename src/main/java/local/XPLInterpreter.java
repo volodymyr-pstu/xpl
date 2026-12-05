@@ -15,7 +15,6 @@ import local.extensions.ExtensionExample;
 import local.runtime.FunctionBuiltInException;
 import local.runtime.RuntimeEnvironment;
 import local.runtime.visitors.InterpreterVisitor;
-import local.stdlib.*;
 import local.utils.FilesReader;
 
 import java.io.IOException;
@@ -23,11 +22,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class XPLCompiler {
+public class XPLInterpreter {
 
     private final FilesReader reader;
 
-    public XPLCompiler(FilesReader reader) {
+    public XPLInterpreter(FilesReader reader) {
         this.reader = reader;
     }
 
@@ -39,7 +38,7 @@ public class XPLCompiler {
         }
     }
 
-    public boolean compileFile(String path) {
+    public boolean interpretFile(String path) {
         try {
             final String content = reader.readFile(path);
 
@@ -48,7 +47,7 @@ public class XPLCompiler {
                 return false;
             }
 
-            return compileCode(content);
+            return interpretCode(content);
         } catch (IOException e) {
             System.err.println("File exception: " + e.getMessage());
         }
@@ -56,7 +55,7 @@ public class XPLCompiler {
         return false;
     }
 
-    public boolean compileCode(String code) {
+    public boolean interpretCode(String code) {
         try {
             // Lexer
             final Lexer lexer = new Lexer(code);

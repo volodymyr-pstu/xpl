@@ -10,16 +10,17 @@ public class Main {
             return;
         }
 
-        System.out.println("xPL Compiler");
+        System.out.println("xPL Interpreter");
         System.out.println("-------------");
 
-        XPLCompiler compiler = new XPLCompiler(new FilesReader());
-        compiler.addLibrary(new StdLibrary());
-        boolean result = compiler.compileFile(args[0]);
+        XPLInterpreter interpreter = new XPLInterpreter(new FilesReader());
+        interpreter.addLibrary(new StdLibrary());
+
+        boolean result = interpreter.interpretFile(args[0]);
 
         if (result) {
             System.out.println("-------------");
-            System.out.println("Compilation of " + args[0] + " is OK.");
+            System.out.println("Interpretation of " + args[0] + " is OK.");
         }
     }
 }
