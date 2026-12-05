@@ -11,10 +11,16 @@ import java.util.List;
 
 public class FunctionAppend extends Function2 {
 
-    private TypeChecker typeChecker;
+    private final String libraryPrefix;
+    private final TypeChecker typeChecker;
+
+    public FunctionAppend(String libraryPrefix, TypeChecker typeChecker) {
+        this.libraryPrefix = libraryPrefix;
+        this.typeChecker = typeChecker;
+    }
 
     public FunctionAppend(TypeChecker typeChecker) {
-        this.typeChecker = typeChecker;
+        this("", typeChecker);
     }
 
     @Override
@@ -35,7 +41,7 @@ public class FunctionAppend extends Function2 {
 
     @Override
     public String getName() {
-        return "append";
+        return libraryPrefix + "append";
     }
 
     @Override

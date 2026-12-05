@@ -14,6 +14,16 @@ import java.util.List;
 
 public class FunctionLength extends Function1 {
 
+    private final String libraryPrefix;
+
+    public FunctionLength() {
+        this("");
+    }
+
+    public FunctionLength(String libraryPrefix) {
+        this.libraryPrefix = libraryPrefix;
+    }
+
     @Override
     public RTValue call(RTValue arg1) {
         if (arg1 instanceof RTListValue) {
@@ -25,7 +35,7 @@ public class FunctionLength extends Function1 {
 
     @Override
     public String getName() {
-        return "length";
+        return libraryPrefix + "length";
     }
 
     @Override

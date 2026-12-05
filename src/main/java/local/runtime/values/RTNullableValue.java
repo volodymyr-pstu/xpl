@@ -3,6 +3,8 @@ package local.runtime.values;
 import local.core.type.NullableType;
 import local.core.type.Type;
 
+import java.util.Objects;
+
 public class RTNullableValue extends RTValue {
 
     private final RTValue value;
@@ -23,6 +25,24 @@ public class RTNullableValue extends RTValue {
     @Override
     public String toString() {
         return value.toString();
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) {
+            return true;
+        }
+
+        if (!(obj instanceof RTNullableValue)) {
+            return false;
+        }
+
+        return value.equals(obj);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(value);
     }
 
 }

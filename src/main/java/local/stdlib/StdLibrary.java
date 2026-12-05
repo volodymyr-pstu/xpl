@@ -1,0 +1,36 @@
+package local.stdlib;
+
+import local.core.api.BaseLibrary;
+import local.core.api.functions.BaseFunction;
+import local.core.type.DefaultTypeChecker;
+import local.core.type.TypeChecker;
+
+import java.util.List;
+
+public class StdLibrary implements BaseLibrary {
+
+    private final String LIBRARY_PREFIX = "";
+    private final TypeChecker typeChecker;
+
+    public StdLibrary() {
+        typeChecker = new DefaultTypeChecker();
+    }
+
+    @Override
+    public String getName() {
+        return "stdlib";
+    }
+
+    @Override
+    public List<BaseFunction> getFunctions() {
+        return List.of(
+                new FunctionAppend(LIBRARY_PREFIX, typeChecker),
+                new FunctionLength(LIBRARY_PREFIX),
+                new FunctionPrint(LIBRARY_PREFIX),
+                new FunctionPrintln(LIBRARY_PREFIX),
+                new FunctionTest(LIBRARY_PREFIX),
+                new FunctionEquals(LIBRARY_PREFIX, typeChecker)
+        );
+    }
+
+}

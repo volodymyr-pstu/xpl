@@ -1,5 +1,6 @@
 package local;
 
+import local.core.api.BaseLibrary;
 import local.core.ast.ProgramNode;
 import local.core.lexer.Lexer;
 import local.core.lexer.LexerException;
@@ -18,7 +19,9 @@ import local.stdlib.*;
 import local.utils.FilesReader;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class XPLCompiler {
 
@@ -26,6 +29,14 @@ public class XPLCompiler {
 
     public XPLCompiler(FilesReader reader) {
         this.reader = reader;
+    }
+
+    private final Map<String, BaseLibrary> libraries = new HashMap<>();
+
+    public void addLibrary(BaseLibrary library) {
+        if (!libraries.containsKey(library.getName())) {
+            libraries.put(library.getName(), library);
+        }
     }
 
     public boolean compileFile(String path) {
@@ -37,8 +48,18 @@ public class XPLCompiler {
                 return false;
             }
 
+            return compileCode(content);
+        } catch (IOException e) {
+            System.err.println("File exception: " + e.getMessage());
+        }
+
+        return false;
+    }
+
+    public boolean compileCode(String code) {
+        try {
             // Lexer
-            final Lexer lexer = new Lexer(content);
+            final Lexer lexer = new Lexer(code);
             final List<Token> tokens = lexer.getTokens();
             // Parser
             final Parser parser = new Parser();
@@ -47,11 +68,9 @@ public class XPLCompiler {
             // Create global scope and define built-in functions
             TypeChecker typeChecker = new DefaultTypeChecker();
             final GlobalScope globalScope = new GlobalScope();
-            globalScope.defineBuiltinFunction(new FunctionPrint());
-            globalScope.defineBuiltinFunction(new FunctionPrintln());
-            globalScope.defineBuiltinFunction(new FunctionSquare());
-            globalScope.defineBuiltinFunction(new FunctionLength());
-            globalScope.defineBuiltinFunction(new FunctionAppend(typeChecker));
+            for (BaseLibrary library : libraries.values()) {
+                globalScope.defineBuiltinFunctions(library.getFunctions());
+            }
             // 1st pass for symbol table visitor
             final SymbolTablePopulatingVisitor symbolTablePopulatingVisitor = new SymbolTablePopulatingVisitor(globalScope);
             program.visit(symbolTablePopulatingVisitor);
@@ -64,28 +83,24 @@ public class XPLCompiler {
             // Run tree-based interpreter
             final InterpreterVisitor interpreterVisitor = new InterpreterVisitor(typeChecker);
             final RuntimeEnvironment globalEnvironment = new RuntimeEnvironment();
-            globalEnvironment.registerBuiltinFunction(new FunctionPrint());
-            globalEnvironment.registerBuiltinFunction(new FunctionPrintln());
-            globalEnvironment.registerBuiltinFunction(new FunctionSquare());
-            globalEnvironment.registerBuiltinFunction(new FunctionLength());
-            globalEnvironment.registerBuiltinFunction(new FunctionAppend(typeChecker));
+            for (BaseLibrary library : libraries.values()) {
+                globalEnvironment.registerBuiltinFunctions(library.getFunctions());
+            }
             program.visit(globalEnvironment, interpreterVisitor);
 
             return true;
-        } catch (IOException e) {
-            System.err.println("File exception: " + e.getMessage());
         } catch (LexerException e) {
-            System.err.println("Lexer exception: " + e.getMessage());
+            System.err.println("Lexer exception => " + e.getMessage());
         } catch (ParserException e) {
-            System.err.println("Parser exception: " + e.getMessage());
+            System.err.println("Parser exception => " + e.getMessage());
         } catch (SymbolTableException e) {
-            System.err.println("Symbol table exception: " + e.getMessage());
+            System.err.println("Symbol table exception => " + e.getMessage());
         } catch (TypeCheckerException e) {
-            System.err.println("Type checker exception: " + e.getMessage());
+            System.err.println("Type checker exception => " + e.getMessage());
         } catch (FunctionBuiltInException e) {
-            System.err.println("Built-in function exception: " + e.getMessage());
+            System.err.println("Built-in function exception => " + e.getMessage());
         } catch (RuntimeException e) {
-            System.err.println("Runtime exception: " + e.getMessage());
+            System.err.println("Runtime exception => " + e.getMessage());
         }
 
         return false;

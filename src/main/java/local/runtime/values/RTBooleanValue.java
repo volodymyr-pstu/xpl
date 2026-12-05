@@ -23,4 +23,25 @@ public class RTBooleanValue extends RTValue {
     public String toString() {
         return String.valueOf(value);
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) {
+            return true;
+        }
+
+        if (!(obj instanceof RTBooleanValue)) {
+            return false;
+        }
+
+        final RTBooleanValue rtValue = (RTBooleanValue) obj;
+
+        return value == rtValue.value;
+    }
+
+    @Override
+    public int hashCode() {
+        return Boolean.hashCode(value);
+    }
+
 }

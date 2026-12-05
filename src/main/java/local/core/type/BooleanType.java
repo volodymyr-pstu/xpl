@@ -11,4 +11,24 @@ public class BooleanType extends Type {
         return "boolean";
     }
 
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) {
+            return true;
+        }
+
+        if (!(obj instanceof BooleanType)) {
+            return false;
+        }
+
+        final BooleanType type = (BooleanType) obj;
+
+        return getTypeId() == type.getTypeId();
+    }
+
+    @Override
+    public int hashCode() {
+        return getTypeId().hashCode();
+    }
+
 }

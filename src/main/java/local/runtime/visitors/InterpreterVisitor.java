@@ -17,6 +17,7 @@ import java.util.List;
 public class InterpreterVisitor implements RuntimeVisitor {
 
     private final TypeChecker typeChecker;
+    private RuntimeEnvironment globalEnvironment;
 
     public InterpreterVisitor(TypeChecker typeChecker) {
         this.typeChecker = typeChecker;
@@ -148,7 +149,7 @@ public class InterpreterVisitor implements RuntimeVisitor {
         final FunctionSymbol functionSymbol = (FunctionSymbol) symbol;
         switch (functionSymbol.getTypeFunctionSymbol()) {
             case GENERAL: {
-                RuntimeEnvironment newEnvironment = new RuntimeEnvironment(environment);
+                RuntimeEnvironment newEnvironment = new RuntimeEnvironment(globalEnvironment);
                 List<Symbol> formalArgs = functionSymbol.getArguments();
                 List<ExpressionNode> actualArgs = node.getArgs();
                 for (int i = 0; i < formalArgs.size(); i++) {
@@ -244,6 +245,8 @@ public class InterpreterVisitor implements RuntimeVisitor {
 
     @Override
     public RTValue visit(RuntimeEnvironment environment, ProgramNode node) {
+        globalEnvironment = environment;
+
         try {
             for (StatementNode statement : node.getStatements()) {
                 statement.visit(environment, this);
@@ -329,7 +332,7 @@ public class InterpreterVisitor implements RuntimeVisitor {
     public RTValue visit(RuntimeEnvironment environment, VariableDefinitionNode node) {
         final IdentifierNode name = node.getName();
         final ExpressionNode initValue = node.getExpression();
-        environment.setValue(name.getName(), initValue.visit(environment, this));
+        environment.createValue(name.getName(), initValue.visit(environment, this));
         return null;
     }
 
@@ -370,18 +373,16 @@ public class InterpreterVisitor implements RuntimeVisitor {
     }
 
     private RTValue callGeneralFunction(RuntimeEnvironment environment, List<StatementNode> statements) {
-        RTValue result = null;
-
         try {
             final RuntimeEnvironment newEnvironment = new RuntimeEnvironment(environment);
             for (StatementNode statement : statements) {
                 statement.visit(newEnvironment, this);
             }
         } catch (ReturnException e) {
-            result = e.getValue();
+            return e.getValue();
         }
 
-        return result;
+        return null;
     }
 
 }

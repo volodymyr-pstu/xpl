@@ -4,6 +4,7 @@ import local.core.api.functions.BaseFunction;
 import local.runtime.values.RTValue;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class RuntimeEnvironment {
@@ -39,9 +40,17 @@ public class RuntimeEnvironment {
         } else {
             if (enclosingEnvironment != null) {
                 enclosingEnvironment.setValue(name, value);
-            } else {
-                values.put(name, value);
             }
+        }
+    }
+
+    public void createValue(String name, RTValue value) {
+        values.put(name, value);
+    }
+
+    public void registerBuiltinFunctions(List<BaseFunction> builtinFunctions) {
+        for (BaseFunction builtinFunction : builtinFunctions) {
+            registerBuiltinFunction(builtinFunction);
         }
     }
 

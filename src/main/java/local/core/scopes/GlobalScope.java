@@ -16,6 +16,12 @@ public class GlobalScope extends BaseScope {
         return "global";
     }
 
+    public void defineBuiltinFunctions(List<BaseFunction> functions) {
+        for (BaseFunction function : functions) {
+            defineBuiltinFunction(function);
+        }
+    }
+
     public void defineBuiltinFunction(BaseFunction function) {
         FunctionSymbol functionSymbol = new FunctionSymbol(
                 function.getName(),

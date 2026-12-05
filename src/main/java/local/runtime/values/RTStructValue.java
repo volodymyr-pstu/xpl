@@ -3,9 +3,7 @@ package local.runtime.values;
 import local.core.type.StructField;
 import local.core.type.StructType;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class RTStructValue extends RTValue {
 
@@ -54,6 +52,44 @@ public class RTStructValue extends RTValue {
         }
         sb.append(" }");
         return sb.toString();
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) {
+            return true;
+        }
+
+        if (!(obj instanceof RTStructValue)) {
+            return false;
+        }
+
+        final RTStructValue rtValue = (RTStructValue) obj;
+
+        List<RTValue> values = new ArrayList<>();
+
+        for (StructField field : fields) {
+            values.add(fieldsAndValues.get(field.getName()));
+        }
+
+        List<RTValue> rtValues = new ArrayList<>();
+
+        for (StructField field : rtValue.fields) {
+            rtValues.add(rtValue.fieldsAndValues.get(field.getName()));
+        }
+
+        return ((fields.equals(rtValue.fields)) && (values.equals(rtValues)));
+    }
+
+    @Override
+    public int hashCode() {
+        List<RTValue> values = new ArrayList<>();
+
+        for (StructField field : fields) {
+            values.add(fieldsAndValues.get(field.getName()));
+        }
+
+        return Objects.hash(fields, values);
     }
 
 }

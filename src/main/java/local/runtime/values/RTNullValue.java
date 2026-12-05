@@ -17,4 +17,17 @@ public class RTNullValue extends RTValue {
         return "null";
     }
 
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) {
+            return true;
+        }
+
+        if (!(obj instanceof RTNullValue)) {
+            return false;
+        }
+
+        return true;
+    }
+
 }

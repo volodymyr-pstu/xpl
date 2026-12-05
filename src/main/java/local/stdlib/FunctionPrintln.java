@@ -11,6 +11,16 @@ import java.util.List;
 
 public class FunctionPrintln extends Function1 {
 
+    private final String libraryPrefix;
+
+    public FunctionPrintln() {
+        this("");
+    }
+
+    public FunctionPrintln(String libraryPrefix) {
+        this.libraryPrefix = libraryPrefix;
+    }
+
     @Override
     public RTValue call(RTValue arg1) {
         System.out.println(arg1.toString());
@@ -19,7 +29,7 @@ public class FunctionPrintln extends Function1 {
 
     @Override
     public String getName() {
-        return "println";
+        return libraryPrefix + "println";
     }
 
     @Override

@@ -1,5 +1,7 @@
 package local.core.type;
 
+import java.util.Objects;
+
 public class NullableType extends Type {
 
     private final Type nullableType;
@@ -16,6 +18,26 @@ public class NullableType extends Type {
     @Override
     public String toString() {
         return "nullable<" + nullableType + ">";
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) {
+            return true;
+        }
+
+        if (!(obj instanceof NullableType)) {
+            return false;
+        }
+
+        final NullableType type = (NullableType) obj;
+
+        return ((getTypeId() == type.getTypeId()) && (nullableType.equals(type)));
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getTypeId(), nullableType);
     }
 
 }

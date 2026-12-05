@@ -51,4 +51,24 @@ public class StructType extends Type {
         return sb.toString();
     }
 
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) {
+            return true;
+        }
+
+        if (!(obj instanceof StructType)) {
+            return false;
+        }
+
+        final StructType type = (StructType) obj;
+
+        return ((getTypeId() == type.getTypeId()) && (fields.equals(type.fields)));
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getTypeId(), fields);
+    }
+
 }

@@ -1,3 +1,4 @@
+(*
 function isOdd(n: number): string {
     if (n <= 0) {
         return "n must be positive";
@@ -19,6 +20,40 @@ function changeList(arr: list<number>): void {
     append(arr, 1);
     return nothing;
 }
+*)
+
+const x: number = 10;
+
+function foo(): number {
+    return x;
+}
+
+function bar(): number {
+    const x: number = 20;
+    return foo();
+}
+
+test(bar() == 10, "bar equals 10"); (* 10 *)
+
+const s1: struct<name: string, age: number> = new struct<name: string, age: number>;
+const s2: struct<name: string, age: number> = new struct<name: string, age: number>;
+
+s1.name = "Bob";
+s1.age = 20;
+
+s2.name = "Bob";
+s2.age = 20;
+
+const l1: list<struct<name: string, age: number>> = new list<struct<name: string, age: number>>;
+const l2: list<struct<name: string, age: number>> = new list<struct<name: string, age: number>>;
+
+append(l1, s1);
+
+append(l2, s2);
+
+test(equals(l1, l2), "lists of structures are equal");
+println(l1);
+println(l2);
 
 (*
 const a: list<number> = new list<number>;

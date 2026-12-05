@@ -1,5 +1,6 @@
 package local;
 
+import local.stdlib.StdLibrary;
 import local.utils.FilesReader;
 
 public class Main {
@@ -13,6 +14,7 @@ public class Main {
         System.out.println("-------------");
 
         XPLCompiler compiler = new XPLCompiler(new FilesReader());
+        compiler.addLibrary(new StdLibrary());
         boolean result = compiler.compileFile(args[0]);
 
         if (result) {
