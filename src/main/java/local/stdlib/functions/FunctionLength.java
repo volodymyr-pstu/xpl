@@ -29,7 +29,7 @@ public class FunctionLength extends Function1 {
         if (arg1 instanceof RTListValue) {
             return new RTNumberValue(((RTListValue) arg1).getSize());
         } else {
-            throw new FunctionBuiltInException(getName(), "First argument must be an array");
+            throw new FunctionBuiltInException(getName(), "First argument must be a list");
         }
     }
 

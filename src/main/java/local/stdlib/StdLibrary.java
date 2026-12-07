@@ -30,7 +30,10 @@ public class StdLibrary implements XPLLibrary {
                 new FunctionPrint(LIBRARY_PREFIX),
                 new FunctionPrintln(LIBRARY_PREFIX),
                 new FunctionTest(LIBRARY_PREFIX),
-                new FunctionEquals(LIBRARY_PREFIX, typeChecker)
+                new FunctionEquals(LIBRARY_PREFIX, typeChecker),
+                new FunctionIsNull(LIBRARY_PREFIX),
+                new FunctionTypeValue(LIBRARY_PREFIX),
+                new FunctionKeys(LIBRARY_PREFIX)
         );
     }
 
