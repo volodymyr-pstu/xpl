@@ -7,6 +7,7 @@ import local.runtime.RuntimeEnvironment;
 import local.runtime.values.RTValue;
 import local.runtime.visitors.RuntimeVisitor;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.StringJoiner;
 
@@ -50,6 +51,27 @@ public class CallNode extends ExpressionNode {
             argsJoiner.add(arg.toString());
         }
         return callee.toString() + "(" + argsJoiner + ")";
+    }
+
+    public static class Builder {
+
+        private ExpressionNode callee;
+        private final List<ExpressionNode> args = new ArrayList<>();
+
+        public Builder setCallee(ExpressionNode callee) {
+            this.callee = callee;
+            return this;
+        }
+
+        public Builder addArg(ExpressionNode arg) {
+            args.add(arg);
+            return this;
+        }
+
+        public CallNode build() {
+            return new CallNode(callee, args);
+        }
+
     }
 
 }

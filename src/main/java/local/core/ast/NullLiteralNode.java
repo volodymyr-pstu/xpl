@@ -29,4 +29,12 @@ public class NullLiteralNode extends ExpressionNode {
         return "null";
     }
 
+    public static class Builder {
+
+        public NullLiteralNode build() {
+            return new NullLiteralNode();
+        }
+
+    }
+
 }

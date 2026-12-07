@@ -29,4 +29,12 @@ public class ContinueNode extends StatementNode {
         return "continue";
     }
 
+    public static class Builder {
+
+        public ContinueNode build() {
+            return new ContinueNode();
+        }
+
+    }
+
 }

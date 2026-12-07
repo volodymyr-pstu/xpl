@@ -45,4 +45,25 @@ public class AssignmentExpressionNode extends ExpressionNode {
         return leftExpression + " = " + rightExpression;
     }
 
+    public static class Builder {
+
+        private ExpressionNode leftExpression;
+        private ExpressionNode rightExpression;
+
+        public Builder setLeftExpression(ExpressionNode expression) {
+            leftExpression = expression;
+            return this;
+        }
+
+        public Builder setRightExpression(ExpressionNode expression) {
+            rightExpression = expression;
+            return this;
+        }
+
+        public AssignmentExpressionNode build() {
+            return new AssignmentExpressionNode(leftExpression, rightExpression);
+        }
+
+    }
+
 }

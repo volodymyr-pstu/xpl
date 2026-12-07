@@ -83,4 +83,31 @@ public class BinaryOperationNode extends ExpressionNode {
         return "";
     }
 
+    public static class Builder {
+
+        private BinaryOperator operator;
+        private ExpressionNode leftExpression;
+        private ExpressionNode rightExpression;
+
+        public Builder setOperator(BinaryOperator operator) {
+            this.operator = operator;
+            return this;
+        }
+
+        public Builder setLeftExpression(ExpressionNode expression) {
+            leftExpression = expression;
+            return this;
+        }
+
+        public Builder setRightExpression(ExpressionNode expression) {
+            rightExpression = expression;
+            return this;
+        }
+
+        public BinaryOperationNode build() {
+            return new BinaryOperationNode(operator, leftExpression, rightExpression);
+        }
+
+    }
+
 }

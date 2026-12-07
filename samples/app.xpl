@@ -1,3 +1,9 @@
+extension example for function f(): void {
+    <# test code #>
+}
+
+f();
+
 (*
 function isOdd(n: number): string {
     if (n <= 0) {
@@ -22,6 +28,7 @@ function changeList(arr: list<number>): void {
 }
 *)
 
+(*
 const x: number = 10;
 
 function foo(): number {
@@ -33,7 +40,7 @@ function bar(): number {
     return foo();
 }
 
-test(bar() == 10, "bar equals 10"); (* 10 *)
+test(bar() == 10, "bar equals 10");
 
 const s1: struct<name: string, age: number> = new struct<name: string, age: number>;
 const s2: struct<name: string, age: number> = new struct<name: string, age: number>;
@@ -54,6 +61,7 @@ append(l2, s2);
 test(equals(l1, l2), "lists of structures are equal");
 println(l1);
 println(l2);
+*)
 
 (*
 const a: list<number> = new list<number>;
@@ -62,11 +70,13 @@ changeList(a);
 println(a);
 *)
 
+(*
 function changeStructure(user: struct<name: string, age: number>): void {
     user.name = "Bob";
     user.age = 20;
     return nothing;
 }
+*)
 
 (*
 const s: struct<name: string, age: number> = new struct<name: string, age: number>;

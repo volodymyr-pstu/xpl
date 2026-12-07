@@ -39,4 +39,19 @@ public class BooleanLiteralNode extends ExpressionNode {
         return String.valueOf(value);
     }
 
+    public static class Builder {
+
+        private boolean value;
+
+        public Builder setValue(boolean value) {
+            this.value = value;
+            return this;
+        }
+
+        public BooleanLiteralNode build() {
+            return new BooleanLiteralNode(value);
+        }
+
+    }
+
 }

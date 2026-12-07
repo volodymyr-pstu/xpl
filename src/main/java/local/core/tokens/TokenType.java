@@ -12,7 +12,7 @@ public enum TokenType {
     R_PARENTHESE,
     L_BRACE,
     R_BRACE,
-    USE,
+    EXTENSION,
     FOR,
     L_SQUARE_BRACKET,
     R_SQUARE_BRACKET,

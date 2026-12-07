@@ -1,6 +1,6 @@
 package local.stdlib.functions;
 
-import local.core.api.functions.Function1;
+import local.core.functions.Function1;
 import local.core.type.AnyType;
 import local.core.type.Type;
 import local.core.type.VoidType;

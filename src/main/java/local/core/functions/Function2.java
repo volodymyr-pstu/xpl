@@ -1,4 +1,4 @@
-package local.core.api.functions;
+package local.core.functions;
 
 import local.runtime.values.RTValue;
 

@@ -61,4 +61,37 @@ public class VariableDefinitionNode extends StatementNode {
         return (isConst ? "const" : "var") + " " + name + ": " + type + " = " + expression + ";";
     }
 
+    public static class Builder {
+
+        private boolean isConst;
+        private IdentifierNode name;
+        private Type type;
+        private ExpressionNode expression;
+
+        public Builder setConst(boolean isConst) {
+            this.isConst = isConst;
+            return this;
+        }
+
+        public Builder setName(IdentifierNode name) {
+            this.name = name;
+            return this;
+        }
+
+        public Builder setType(Type type) {
+            this.type = type;
+            return this;
+        }
+
+        public Builder setExpression(ExpressionNode expression) {
+            this.expression = expression;
+            return this;
+        }
+
+        public VariableDefinitionNode build() {
+            return new VariableDefinitionNode(isConst, name, type, expression);
+        }
+
+    }
+
 }

@@ -20,4 +20,9 @@ public class FunctionArgument {
         return type;
     }
 
+    @Override
+    public String toString() {
+        return name + ":" + type;
+    }
+
 }

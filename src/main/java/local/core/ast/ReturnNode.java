@@ -39,4 +39,19 @@ public class ReturnNode extends StatementNode {
         return "return " + expression;
     }
 
+    public static class Builder {
+
+        private ExpressionNode expression;
+
+        public Builder setExpression(ExpressionNode expression) {
+            this.expression = expression;
+            return this;
+        }
+
+        public ReturnNode build() {
+            return new ReturnNode(expression);
+        }
+
+    }
+
 }

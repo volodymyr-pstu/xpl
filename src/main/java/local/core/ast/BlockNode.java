@@ -8,11 +8,12 @@ import local.runtime.RuntimeEnvironment;
 import local.runtime.values.RTValue;
 import local.runtime.visitors.RuntimeVisitor;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class BlockNode extends StatementNode {
 
-    final List<StatementNode> statements;
+    private final List<StatementNode> statements;
     private Scope localScope;
 
     public BlockNode(List<StatementNode> statements) {
@@ -56,6 +57,21 @@ public class BlockNode extends StatementNode {
         }
         sb.append("}");
         return sb.toString();
+    }
+
+    public static class Builder {
+
+        private final List<StatementNode> statements = new ArrayList<>();
+
+        public Builder addStatement(StatementNode statement) {
+            statements.add(statement);
+            return this;
+        }
+
+        public BlockNode build() {
+            return new BlockNode(statements);
+        }
+
     }
 
 }

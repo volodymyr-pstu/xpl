@@ -14,13 +14,8 @@ public class IdentifierNode extends ExpressionNode {
     private final String name;
     private Symbol symbol;
 
-    public IdentifierNode(String name, Symbol symbol) {
-        this.name = name;
-        this.symbol = symbol;
-    }
-
     public IdentifierNode(String name) {
-        this(name, null);
+        this.name = name;
     }
 
     public String getName() {
@@ -61,6 +56,21 @@ public class IdentifierNode extends ExpressionNode {
     @Override
     public String toString() {
         return name;
+    }
+
+    public static class Builder {
+
+        private String name;
+
+        public Builder setName(String name) {
+            this.name = name;
+            return this;
+        }
+
+        public IdentifierNode build() {
+            return new IdentifierNode(name);
+        }
+
     }
 
 }

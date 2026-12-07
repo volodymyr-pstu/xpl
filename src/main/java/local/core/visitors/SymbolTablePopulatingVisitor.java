@@ -3,12 +3,16 @@ package local.core.visitors;
 import local.core.ast.*;
 import local.core.scopes.*;
 
+import java.util.Map;
+
 public class SymbolTablePopulatingVisitor implements BaseVisitor {
 
     private Scope currentScope;
+    private final Map<String, ExtensionScope> extensionScopes;
 
-    public SymbolTablePopulatingVisitor(Scope currentScope) {
+    public SymbolTablePopulatingVisitor(Scope currentScope, Map<String, ExtensionScope> extensionScopes) {
         this.currentScope = currentScope;
+        this.extensionScopes = extensionScopes;
     }
 
     @Override
@@ -60,7 +64,7 @@ public class SymbolTablePopulatingVisitor implements BaseVisitor {
         final FunctionSymbol functionScope = new FunctionSymbol(
                 functionName,
                 node.getReturnType(),
-                node.isExtension() ? null : currentScope,
+                node.isExtension() ? extensionScopes.get(node.getExtensionName().getName()) : currentScope,
                 node,
                 node.isExtension() ? TypeFunctionSymbol.EXTENSION : TypeFunctionSymbol.GENERAL
         );

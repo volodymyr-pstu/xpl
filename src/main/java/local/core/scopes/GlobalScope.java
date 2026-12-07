@@ -1,6 +1,6 @@
 package local.core.scopes;
 
-import local.core.api.functions.BaseFunction;
+import local.core.functions.BaseFunction;
 import local.core.type.Type;
 
 import java.util.List;

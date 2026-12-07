@@ -9,7 +9,9 @@ import local.runtime.RuntimeEnvironment;
 import local.runtime.values.RTValue;
 import local.runtime.visitors.RuntimeVisitor;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.StringJoiner;
 
 public class FunctionDefinitionNode extends StatementNode {
 
@@ -96,6 +98,80 @@ public class FunctionDefinitionNode extends StatementNode {
     @Override
     public RTValue visit(RuntimeEnvironment environment, RuntimeVisitor visitor) {
         return visitor.visit(environment, this);
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        if (extensionName != null) {
+            sb.append("use ");
+            sb.append(extensionName);
+            sb.append(" for ");
+        }
+
+        sb.append("function ");
+        sb.append(functionName);
+        sb.append(" (");
+        StringJoiner argsJoiner = new StringJoiner(", ");
+        for (FunctionArgument argument : arguments) {
+            argsJoiner.add(argument.toString());
+        }
+        sb.append(argsJoiner);
+        sb.append("): ");
+        sb.append(returnType);
+
+        sb.append(" {\n");
+        for (StatementNode statement : statements) {
+            sb.append(statement.toString());
+            sb.append("\n");
+        }
+        sb.append("}");
+        return sb.toString();
+    }
+
+    public static class Builder {
+
+        private IdentifierNode extensionName;
+        private IdentifierNode functionName;
+        private final List<FunctionArgument> arguments = new ArrayList<>();
+        private Type returnType;
+        private final List<StatementNode> statements = new ArrayList<>();
+
+        public Builder setExtensionName(IdentifierNode extensionName) {
+            this.extensionName = extensionName;
+            return this;
+        }
+
+        public Builder setFunctionName(IdentifierNode functionName) {
+            this.functionName = functionName;
+            return this;
+        }
+
+        public Builder addArgument(FunctionArgument argument) {
+            arguments.add(argument);
+            return this;
+        }
+
+        public Builder setReturnType(Type returnType) {
+            this.returnType = returnType;
+            return this;
+        }
+
+        public Builder addArgument(StatementNode statement) {
+            statements.add(statement);
+            return this;
+        }
+
+        public FunctionDefinitionNode build() {
+            return new FunctionDefinitionNode(
+                    extensionName,
+                    functionName,
+                    arguments,
+                    returnType,
+                    statements
+            );
+        }
+
     }
 
 }

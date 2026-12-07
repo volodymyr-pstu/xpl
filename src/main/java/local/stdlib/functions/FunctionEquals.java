@@ -1,6 +1,6 @@
 package local.stdlib.functions;
 
-import local.core.api.functions.Function2;
+import local.core.functions.Function2;
 import local.core.type.*;
 import local.runtime.values.RTBooleanValue;
 import local.runtime.values.RTValue;

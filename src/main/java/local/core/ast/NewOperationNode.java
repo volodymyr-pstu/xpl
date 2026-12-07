@@ -34,4 +34,24 @@ public class NewOperationNode extends ExpressionNode {
         return visitor.visit(environment, this);
     }
 
+    @Override
+    public String toString() {
+        return "new " + type;
+    }
+
+    public static class Builder {
+
+        private Type type;
+
+        public Builder setType(Type type) {
+            this.type = type;
+            return this;
+        }
+
+        public NewOperationNode build() {
+            return new NewOperationNode(type);
+        }
+
+    }
+
 }

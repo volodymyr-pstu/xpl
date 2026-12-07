@@ -39,4 +39,19 @@ public class AssignmentStatementNode extends StatementNode {
         return expression + ";";
     }
 
+    public static class Builder {
+
+        private ExpressionNode expression;
+
+        public Builder setExpression(ExpressionNode expression) {
+            this.expression = expression;
+            return this;
+        }
+
+        public AssignmentStatementNode build() {
+            return new AssignmentStatementNode(expression);
+        }
+
+    }
+
 }

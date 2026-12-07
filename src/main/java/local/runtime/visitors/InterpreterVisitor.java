@@ -1,26 +1,33 @@
 package local.runtime.visitors;
 
-import local.core.api.functions.BaseFunction;
-import local.core.api.functions.Function0;
-import local.core.api.functions.Function1;
-import local.core.api.functions.Function2;
 import local.core.ast.*;
+import local.core.extensions.XPLExtension;
+import local.core.functions.BaseFunction;
+import local.core.functions.Function0;
+import local.core.functions.Function1;
+import local.core.functions.Function2;
 import local.core.scopes.FunctionSymbol;
 import local.core.scopes.Symbol;
-import local.core.type.*;
+import local.core.type.ListType;
+import local.core.type.StructType;
+import local.core.type.Type;
+import local.core.type.TypeChecker;
 import local.runtime.RuntimeEnvironment;
 import local.runtime.values.*;
 
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 
 public class InterpreterVisitor implements RuntimeVisitor {
 
     private final TypeChecker typeChecker;
     private RuntimeEnvironment globalEnvironment;
+    private final Map<String, XPLExtension> extensions;
 
-    public InterpreterVisitor(TypeChecker typeChecker) {
+    public InterpreterVisitor(TypeChecker typeChecker, Map<String, XPLExtension> extensions) {
         this.typeChecker = typeChecker;
+        this.extensions = extensions;
     }
 
     @Override
@@ -149,34 +156,50 @@ public class InterpreterVisitor implements RuntimeVisitor {
         final FunctionSymbol functionSymbol = (FunctionSymbol) symbol;
         switch (functionSymbol.getTypeFunctionSymbol()) {
             case GENERAL: {
-                RuntimeEnvironment newEnvironment = new RuntimeEnvironment(globalEnvironment);
-                List<Symbol> formalArgs = functionSymbol.getArguments();
-                List<ExpressionNode> actualArgs = node.getArgs();
+                final RuntimeEnvironment newEnvironment = new RuntimeEnvironment(globalEnvironment);
+                final List<Symbol> formalArgs = functionSymbol.getArguments();
+                final List<ExpressionNode> actualArgs = node.getArgs();
                 for (int i = 0; i < formalArgs.size(); i++) {
                     newEnvironment.setValue(formalArgs.get(i).getName(), actualArgs.get(i).visit(environment, this));
                 }
-                FunctionDefinitionNode functionDefinitionNode = (FunctionDefinitionNode) symbol.getDefinitionNode();
-                RTValue result = callGeneralFunction(newEnvironment, functionDefinitionNode.getStatements());
+                final FunctionDefinitionNode functionDefinitionNode = (FunctionDefinitionNode) symbol.getDefinitionNode();
+                final RTValue result = callGeneralFunction(newEnvironment, functionDefinitionNode.getStatements());
                 if (result == null) {
                     throw new InterpreterException("Function '" + functionSymbol.getName() + "' must return a value");
                 }
                 return result;
             }
             case BUILTIN: {
-                BaseFunction builtinFunction = environment.getBuiltinFunction(functionSymbol.getName());
-                List<RTValue> args = new LinkedList<>();
+                final BaseFunction builtinFunction = environment.getBuiltinFunction(functionSymbol.getName());
+                final List<RTValue> args = new LinkedList<>();
                 for (ExpressionNode arg : node.getArgs()) {
                     args.add(arg.visit(environment, this));
                 }
-                RTValue result = callBuiltinFunction(builtinFunction, args);
+                final RTValue result = callBuiltinFunction(builtinFunction, args);
                 if (result == null) {
                     throw new InterpreterException("Function '" + functionSymbol.getName() + "' must return a value");
                 }
                 return result;
             }
             case EXTENSION: {
-                // TODO: Implement this
-            } break;
+                final RuntimeEnvironment extensionEnvironment = new RuntimeEnvironment();
+                final FunctionDefinitionNode functionDefinitionNode = (FunctionDefinitionNode) symbol.getDefinitionNode();
+                final String extensionName = functionDefinitionNode.getExtensionName().getName();
+                extensionEnvironment.registerBuiltinFunctions(extensions.get(extensionName).getBuiltInFunctions());
+
+                final RuntimeEnvironment newEnvironment = new RuntimeEnvironment(extensionEnvironment);
+                final List<Symbol> formalArgs = functionSymbol.getArguments();
+                final List<ExpressionNode> actualArgs = node.getArgs();
+                for (int i = 0; i < formalArgs.size(); i++) {
+                    newEnvironment.setValue(formalArgs.get(i).getName(), actualArgs.get(i).visit(environment, this));
+                }
+
+                final RTValue result = callGeneralFunction(newEnvironment, functionDefinitionNode.getStatements());
+                if (result == null) {
+                    throw new InterpreterException("Function '" + functionSymbol.getName() + "' must return a value");
+                }
+                return result;
+            }
         }
         return null;
     }

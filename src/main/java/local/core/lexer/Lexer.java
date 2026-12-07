@@ -25,7 +25,7 @@ public class Lexer {
         reservedKeywords.put("var", new Token(TokenType.VAR));
         reservedKeywords.put("const", new Token(TokenType.CONST));
         reservedKeywords.put("function", new Token(TokenType.FUNCTION));
-        reservedKeywords.put("use", new Token(TokenType.USE));
+        reservedKeywords.put("extension", new Token(TokenType.EXTENSION));
         reservedKeywords.put("for", new Token(TokenType.FOR));
         reservedKeywords.put("if", new Token(TokenType.IF));
         reservedKeywords.put("else", new Token(TokenType.ELSE));
@@ -165,6 +165,12 @@ public class Lexer {
                 moveToNextChar();
                 if (isCurrentChar('*')) {
                     do {
+                        if (isCurrentChar('(')) {
+                            moveToNextChar();
+                            if (isCurrentChar('*')) {
+                                throw createLexerException("Nested comments aren't supported");
+                            }
+                        }
                         if (isCurrentChar('*')) {
                             moveToNextChar();
                             if (isCurrentChar(')')) {

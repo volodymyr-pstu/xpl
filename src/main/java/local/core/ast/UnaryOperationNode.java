@@ -55,4 +55,25 @@ public class UnaryOperationNode extends ExpressionNode {
         return "";
     }
 
+    public static class Builder {
+
+        private UnaryOperator operator;
+        private ExpressionNode expression;
+
+        public Builder setOperator(UnaryOperator operator) {
+            this.operator = operator;
+            return this;
+        }
+
+        public Builder setExpression(ExpressionNode expression) {
+            this.expression = expression;
+            return this;
+        }
+
+        public UnaryOperationNode build() {
+            return new UnaryOperationNode(operator, expression);
+        }
+
+    }
+
 }

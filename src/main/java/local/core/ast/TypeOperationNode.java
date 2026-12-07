@@ -61,4 +61,31 @@ public class TypeOperationNode extends ExpressionNode {
         return "";
     }
 
+    public static class Builder {
+
+        private TypeOperator operator;
+        private ExpressionNode expression;
+        private Type type;
+
+        public Builder setOperator(TypeOperator operator) {
+            this.operator = operator;
+            return this;
+        }
+
+        public Builder setExpression(ExpressionNode expression) {
+            this.expression = expression;
+            return this;
+        }
+
+        public Builder setType(Type type) {
+            this.type = type;
+            return this;
+        }
+
+        public TypeOperationNode build() {
+            return new TypeOperationNode(operator, expression, type);
+        }
+
+    }
+
 }

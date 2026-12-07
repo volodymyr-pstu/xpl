@@ -1,7 +1,7 @@
 package local.core.parser;
 
 import local.core.ast.*;
-import local.core.external.XPLExtension;
+import local.core.extensions.XPLExtension;
 import local.core.type.*;
 import local.core.tokens.Token;
 import local.core.tokens.TokenType;
@@ -10,12 +10,12 @@ import java.util.*;
 
 public class Parser {
 
-    private final Map<String, XPLExtension> plugins = new HashMap<>();
+    private final Map<String, XPLExtension> extensions = new HashMap<>();
     private Token currentToken;
     private Iterator<Token> iterator;
 
-    public void register(XPLExtension plugin) {
-        plugins.put(plugin.getName(), plugin);
+    public void registerExtension(XPLExtension extension) {
+        extensions.put(extension.getName(), extension);
     }
 
     public ProgramNode parse(List<Token> tokens) throws ParserException {
@@ -26,13 +26,13 @@ public class Parser {
     }
 
     private ProgramNode parseProgram() {
-        final ProgramNode programNode = new ProgramNode();
+        final List<StatementNode> statements = new ArrayList<>();
 
         while (!isCurrentToken(TokenType.EOF)) {
-            programNode.addStatement(parseStatement());
+            statements.add(parseStatement());
         }
 
-        return programNode;
+        return new ProgramNode(statements);
     }
 
     private StatementNode parseStatement() {
@@ -52,7 +52,7 @@ public class Parser {
             return parseBreak();
         } else if (isCurrentToken(TokenType.CONTINUE)) {
             return parseContinue();
-        } else if (isCurrentToken(TokenType.USE)) {
+        } else if (isCurrentToken(TokenType.EXTENSION)) {
             return parseExtFunctionDefinition();
         } else {
             return parseAssignmentStatement();
@@ -117,8 +117,8 @@ public class Parser {
     }
 
     private FunctionDefinitionNode parseExtFunctionDefinition() {
-        match(TokenType.USE);
-        final IdentifierNode pluginName = new IdentifierNode(match(TokenType.ID).getValue());
+        match(TokenType.EXTENSION);
+        final IdentifierNode extensionName = new IdentifierNode(match(TokenType.ID).getValue());
         match(TokenType.FOR);
         match(TokenType.FUNCTION);
         final IdentifierNode functionName = new IdentifierNode(match(TokenType.ID).getValue());
@@ -128,13 +128,18 @@ public class Parser {
         match(TokenType.COLON);
         final Type type = parseType();
         match(TokenType.L_BRACE);
-        if (!plugins.containsKey(pluginName.getName())) {
-            throw new ParserException("Plugin not found");
+        if (!extensions.containsKey(extensionName.getName())) {
+            throw new ParserException("Extension not found");
         }
-        XPLExtension plugin = plugins.get(pluginName.getName());
-        final List<StatementNode> body = plugin.onParse(match(TokenType.EXT_BODY).getValue());
+        XPLExtension extension = extensions.get(extensionName.getName());
+        final String extBody = match(TokenType.EXT_BODY).getValue();
+        Map<String, Type> extArgs = new HashMap<>();
+        for (FunctionArgument arg : args) {
+            extArgs.put(arg.getName().getName(), arg.getType());
+        }
+        final List<StatementNode> body = extension.onParse(extArgs, type, extBody).getStatements();
         match(TokenType.R_BRACE);
-        return new FunctionDefinitionNode(pluginName, functionName, args, type, body);
+        return new FunctionDefinitionNode(extensionName, functionName, args, type, body);
     }
 
     private IfNode parseIf() {

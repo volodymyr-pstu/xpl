@@ -51,4 +51,31 @@ public class TernaryOperatorNode extends ExpressionNode {
         return condition + " ? " + thenExpression + " : " + elseExpression;
     }
 
+    public static class Builder {
+
+        private ExpressionNode condition;
+        private ExpressionNode thenExpression;
+        private ExpressionNode elseExpression;
+
+        public Builder setCondition(ExpressionNode condition) {
+            this.condition = condition;
+            return this;
+        }
+
+        public Builder setThenExpression(ExpressionNode thenExpression) {
+            this.thenExpression = thenExpression;
+            return this;
+        }
+
+        public Builder setElseExpression(ExpressionNode elseExpression) {
+            this.elseExpression = elseExpression;
+            return this;
+        }
+
+        public TernaryOperatorNode build() {
+            return new TernaryOperatorNode(condition, thenExpression, elseExpression);
+        }
+
+    }
+
 }

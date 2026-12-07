@@ -1,14 +1,14 @@
 package local.stdlib;
 
-import local.core.api.BaseLibrary;
-import local.core.api.functions.BaseFunction;
+import local.core.extensions.XPLLibrary;
+import local.core.functions.BaseFunction;
 import local.core.type.DefaultTypeChecker;
 import local.core.type.TypeChecker;
 import local.stdlib.functions.*;
 
 import java.util.List;
 
-public class StdLibrary implements BaseLibrary {
+public class StdLibrary implements XPLLibrary {
 
     private final String LIBRARY_PREFIX = "";
     private final TypeChecker typeChecker;

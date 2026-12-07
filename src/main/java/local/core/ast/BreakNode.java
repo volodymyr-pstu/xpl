@@ -29,4 +29,12 @@ public class BreakNode extends StatementNode {
         return "break";
     }
 
+    public static class Builder {
+
+        public BreakNode build() {
+            return new BreakNode();
+        }
+
+    }
+
 }

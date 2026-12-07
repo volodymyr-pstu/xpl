@@ -1,6 +1,6 @@
 package local.runtime;
 
-import local.core.api.functions.BaseFunction;
+import local.core.functions.BaseFunction;
 import local.runtime.values.RTValue;
 
 import java.util.HashMap;

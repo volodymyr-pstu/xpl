@@ -39,4 +39,19 @@ public class NumberLiteralNode extends ExpressionNode {
         return Double.toString(value);
     }
 
+    public static class Builder {
+
+        private double value;
+
+        public Builder setValue(double value) {
+            this.value = value;
+            return this;
+        }
+
+        public NumberLiteralNode build() {
+            return new NumberLiteralNode(value);
+        }
+
+    }
+
 }

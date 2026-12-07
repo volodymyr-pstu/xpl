@@ -51,4 +51,31 @@ public class IfNode extends StatementNode {
         return "if (" + condition + ")\n" + thenStatement + (elseStatement != null ? "\n" + elseStatement : "");
     }
 
+    public static class Builder {
+
+        private ExpressionNode condition;
+        private StatementNode thenStatement;
+        private StatementNode elseStatement;
+
+        public Builder setCondition(ExpressionNode condition) {
+            this.condition = condition;
+            return this;
+        }
+
+        public Builder setThenStatement(StatementNode thenStatement) {
+            this.thenStatement = thenStatement;
+            return this;
+        }
+
+        public Builder setElseStatement(StatementNode elseStatement) {
+            this.elseStatement = elseStatement;
+            return this;
+        }
+
+        public IfNode build() {
+            return new IfNode(condition, thenStatement, elseStatement);
+        }
+
+    }
+
 }

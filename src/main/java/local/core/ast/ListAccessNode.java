@@ -45,4 +45,25 @@ public class ListAccessNode extends ExpressionNode {
         return list + "[" + index + "]";
     }
 
+    public static class Builder {
+
+        private ExpressionNode list;
+        private ExpressionNode index;
+
+        public Builder setList(ExpressionNode list) {
+            this.list = list;
+            return this;
+        }
+
+        public Builder setIndex(ExpressionNode index) {
+            this.index = index;
+            return this;
+        }
+
+        public ListAccessNode build() {
+            return new ListAccessNode(list, index);
+        }
+
+    }
+
 }

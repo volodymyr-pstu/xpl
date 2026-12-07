@@ -45,4 +45,25 @@ public class StructFieldAccessNode extends ExpressionNode {
         return struct + "." + field;
     }
 
+    public static class Builder {
+
+        private ExpressionNode struct;
+        private IdentifierNode field;
+
+        public Builder setStruct(ExpressionNode struct) {
+            this.struct = struct;
+            return this;
+        }
+
+        public Builder setField(IdentifierNode field) {
+            this.field = field;
+            return this;
+        }
+
+        public StructFieldAccessNode build() {
+            return new StructFieldAccessNode(struct, field);
+        }
+
+    }
+
 }

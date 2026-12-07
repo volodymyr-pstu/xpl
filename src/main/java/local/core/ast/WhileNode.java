@@ -45,4 +45,25 @@ public class WhileNode extends StatementNode {
         return  "while (" + condition + ")\n\t" + statement;
     }
 
+    public static class Builder {
+
+        private ExpressionNode condition;
+        private StatementNode statement;
+
+        public Builder setCondition(ExpressionNode condition) {
+            this.condition = condition;
+            return this;
+        }
+
+        public Builder setStatement(StatementNode statement) {
+            this.statement = statement;
+            return this;
+        }
+
+        public WhileNode build() {
+            return new WhileNode(condition, statement);
+        }
+
+    }
+
 }
