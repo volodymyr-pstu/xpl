@@ -8,10 +8,7 @@ import local.core.functions.Function1;
 import local.core.functions.Function2;
 import local.core.scopes.FunctionSymbol;
 import local.core.scopes.Symbol;
-import local.core.type.ListType;
-import local.core.type.StructType;
-import local.core.type.Type;
-import local.core.type.TypeChecker;
+import local.core.type.*;
 import local.runtime.RuntimeEnvironment;
 import local.runtime.values.*;
 
@@ -297,8 +294,8 @@ public class InterpreterVisitor implements RuntimeVisitor {
     @Override
     public RTValue visit(RuntimeEnvironment environment, StructFieldAccessNode node) {
         final RTValue struct = node.getStruct().visit(environment, this);
-        IdentifierNode identifierNode = node.getField();
-        RTValue value = ((RTStructValue) struct).getValue(identifierNode.getName());
+        final IdentifierNode identifierNode = node.getField();
+        final RTValue value = ((RTStructValue) struct).getValue(identifierNode.getName());
         if (value != null) {
             return value;
         } else {
@@ -310,8 +307,8 @@ public class InterpreterVisitor implements RuntimeVisitor {
     public RTValue visit(RuntimeEnvironment environment, TernaryOperatorNode node) {
         final RTValue conditionValue = node.getCondition().visit(environment, this);
         final boolean condition = ((RTBooleanValue) conditionValue).getValue();
-        RTValue thenValue = node.getThenExpression().visit(environment, this);
-        RTValue elseValue = node.getElseExpression().visit(environment, this);
+        final RTValue thenValue = node.getThenExpression().visit(environment, this);
+        final RTValue elseValue = node.getElseExpression().visit(environment, this);
         return condition ? thenValue : elseValue;
     }
 
@@ -319,12 +316,12 @@ public class InterpreterVisitor implements RuntimeVisitor {
     public RTValue visit(RuntimeEnvironment environment, TypeOperationNode node) {
         switch (node.getOperator()) {
             case IS: {
-                RTValue value = node.getExpression().visit(environment, this);
-                return new RTBooleanValue(typeChecker.checkEqualityTypes(value.getType(), node.getType()));
+                final RTValue value = node.getExpression().visit(environment, this);
+                return new RTBooleanValue(typeChecker.checkEqualityTypes(node.getType(), value.getType()));
             }
             case AS: {
-                RTValue value = node.getExpression().visit(environment, this);
-                if (typeChecker.checkEqualityTypes(value.getType(), node.getType())) {
+                final RTValue value = node.getExpression().visit(environment, this);
+                if (typeChecker.checkEqualityTypes(node.getType(), value.getType())) {
                     return value;
                 } else {
                     throw new InterpreterException("The value '" + value + "' is not of type '" + node.getType() + "'");
@@ -380,19 +377,19 @@ public class InterpreterVisitor implements RuntimeVisitor {
     }
 
     private RTValue callBuiltinFunction(BaseFunction function, List<RTValue> args) {
-        if (args.size() == 0) {
-            return ((Function0) function).call();
+        switch (args.size()) {
+            case 0: {
+                return ((Function0) function).call();
+            }
+            case 1: {
+                return ((Function1) function).call(args.get(0));
+            }
+            case 2: {
+                return ((Function2) function).call(args.get(0), args.get(1));
+            }
+            default:
+                return null;
         }
-
-        if (args.size() == 1) {
-            return ((Function1) function).call(args.get(0));
-        }
-
-        if (args.size() == 2) {
-            return ((Function2) function).call(args.get(0), args.get(1));
-        }
-
-        return null;
     }
 
     private RTValue callGeneralFunction(RuntimeEnvironment environment, List<StatementNode> statements) {

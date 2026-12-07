@@ -1,8 +1,13 @@
+const l: list<number> = new list<number>;
+println(l is list<number>);
+
+(*
 extension example for function f(): void {
     <# test code #>
 }
 
 f();
+*)
 
 (*
 function isOdd(n: number): string {

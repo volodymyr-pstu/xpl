@@ -32,7 +32,7 @@ public class ListType extends Type {
 
         final ListType type = (ListType) obj;
 
-        return ((getTypeId() == type.getTypeId()) && (listType.equals(type)));
+        return ((getTypeId() == type.getTypeId()) && (listType.equals(type.listType)));
     }
 
     @Override

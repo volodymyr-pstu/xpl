@@ -80,68 +80,32 @@ public class DefaultTypeChecker implements TypeChecker {
     }
 
     @Override
-    public boolean checkEqualityTypes(Type leftType, Type rightType) {
-        if ((leftType == null) || (rightType == null)) {
+    public boolean checkEqualityTypes(Type dstType, Type srcType) {
+        if ((dstType == null) || (srcType == null)) {
             return false;
         }
 
-        if ((leftType.getTypeId() == TypeId.LIST) && (rightType.getTypeId() == TypeId.LIST)) {
-            final ListType listTypeLeft = (ListType) leftType;
-            final ListType listTypeRight = (ListType) rightType;
-            return checkEqualityTypes(listTypeLeft.getListType(), listTypeRight.getListType());
-        }
-
-        if ((leftType.getTypeId() == TypeId.NULLABLE) && (rightType.getTypeId() == TypeId.NULLABLE)) {
-            final NullableType nullableTypeLeft = (NullableType) leftType;
-            final NullableType nullableTypeRight = (NullableType) rightType;
-
-            // nullable<nullable<T>> is forbidden
-            if (nullableTypeLeft.getNullableType().getTypeId() == TypeId.NULLABLE) {
-                return false;
-            }
+        if ((dstType.getTypeId() == TypeId.NULLABLE) && (srcType.getTypeId() == TypeId.NULLABLE)) {
+            final NullableType nullableTypeLeft = (NullableType) dstType;
+            final NullableType nullableTypeRight = (NullableType) srcType;
 
             // It is the 'null' value. Null value does not have nullable type.
-            if (nullableTypeRight.getNullableType() == null) {
+            if ((nullableTypeLeft.getNullableType() != null) && (nullableTypeRight.getNullableType() == null)) {
+                return true;
+            }
+
+            if ((nullableTypeLeft.getNullableType() == null) && (nullableTypeRight.getNullableType() == null)) {
                 return true;
             }
 
             // nullable<nullable<T>> is forbidden
-            if (nullableTypeRight.getNullableType().getTypeId() == TypeId.NULLABLE) {
+            if (((nullableTypeLeft.getNullableType() != null) && (nullableTypeLeft.getNullableType().getTypeId() == TypeId.NULLABLE)) ||
+                    ((nullableTypeRight.getNullableType() != null) && (nullableTypeRight.getNullableType().getTypeId() == TypeId.NULLABLE))) {
                 return false;
             }
-
-            return checkEqualityTypes(nullableTypeLeft.getNullableType(), nullableTypeRight.getNullableType());
         }
 
-        if (
-                ((leftType.getTypeId() == TypeId.STRING) && (rightType.getTypeId() == TypeId.STRING)) ||
-                        ((leftType.getTypeId() == TypeId.NUMBER) && (rightType.getTypeId() == TypeId.NUMBER)) ||
-                        ((leftType.getTypeId() == TypeId.BOOLEAN) && (rightType.getTypeId() == TypeId.BOOLEAN)) ||
-                        ((leftType.getTypeId() == TypeId.VOID) && (rightType.getTypeId() == TypeId.VOID)) ||
-                        ((leftType.getTypeId() == TypeId.ANYTYPE) && (rightType.getTypeId() == TypeId.ANYTYPE))
-        ) {
-            return true;
-        }
-
-        if ((leftType.getTypeId() == TypeId.STRUCT) && (rightType.getTypeId() == TypeId.STRUCT)) {
-            final StructType structTypeLeft = (StructType) leftType;
-            final StructType structTypeRight = (StructType) rightType;
-            final List<StructField> structTypeLeftFields = structTypeLeft.getFields();
-            final List<StructField> structTypeRightFields = structTypeRight.getFields();
-            if (structTypeLeftFields.size() == structTypeRightFields.size()) {
-                for (int i = 0; i < structTypeLeftFields.size(); i++) {
-                    StructField fieldLeft = structTypeLeftFields.get(i);
-                    StructField fieldRight = structTypeRightFields.get(i);
-                    boolean isValidField = ((fieldLeft.getName().equals(fieldRight.getName())) && (checkEqualityTypes(fieldLeft.getType(), fieldRight.getType())));
-                    if (!isValidField) {
-                        return false;
-                    }
-                }
-                return true;
-            }
-        }
-
-        return false;
+        return dstType.equals(srcType);
     }
 
 }

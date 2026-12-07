@@ -86,8 +86,10 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
                 if ((typeChecker.checkEqualityTypes(leftExpressionType, new NumberType())) &&
                         (typeChecker.checkEqualityTypes(rightExpressionType, new NumberType()))) {
                     return new BooleanType();
+                } else {
+                    throw new TypeCheckerException(operator + " can compare only numbers");
                 }
-            } break;
+            }
             case AND:
             case OR: {
                 final Type leftExpressionType = node.getLeftExpression().visit(this);
@@ -95,8 +97,10 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
                 if ((typeChecker.checkEqualityTypes(leftExpressionType, new BooleanType())) &&
                         (typeChecker.checkEqualityTypes(rightExpressionType, new BooleanType()))) {
                     return new BooleanType();
+                } else {
+                    throw new TypeCheckerException(operator + " can compare only booleans");
                 }
-            } break;
+            }
         }
         return null;
     }
