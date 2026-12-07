@@ -4,8 +4,6 @@ import local.utils.FilesReader;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import java.io.File;
-
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class XPLInterpreterTests {

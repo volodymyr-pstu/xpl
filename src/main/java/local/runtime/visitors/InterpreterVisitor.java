@@ -157,7 +157,7 @@ public class InterpreterVisitor implements RuntimeVisitor {
                 final List<Symbol> formalArgs = functionSymbol.getArguments();
                 final List<ExpressionNode> actualArgs = node.getArgs();
                 for (int i = 0; i < formalArgs.size(); i++) {
-                    newEnvironment.setValue(formalArgs.get(i).getName(), actualArgs.get(i).visit(environment, this));
+                    newEnvironment.createValue(formalArgs.get(i).getName(), actualArgs.get(i).visit(environment, this));
                 }
                 final FunctionDefinitionNode functionDefinitionNode = (FunctionDefinitionNode) symbol.getDefinitionNode();
                 final RTValue result = callGeneralFunction(newEnvironment, functionDefinitionNode.getStatements());
@@ -188,7 +188,7 @@ public class InterpreterVisitor implements RuntimeVisitor {
                 final List<Symbol> formalArgs = functionSymbol.getArguments();
                 final List<ExpressionNode> actualArgs = node.getArgs();
                 for (int i = 0; i < formalArgs.size(); i++) {
-                    newEnvironment.setValue(formalArgs.get(i).getName(), actualArgs.get(i).visit(environment, this));
+                    newEnvironment.createValue(formalArgs.get(i).getName(), actualArgs.get(i).visit(environment, this).copy());
                 }
 
                 final RTValue result = callGeneralFunction(newEnvironment, functionDefinitionNode.getStatements());

@@ -1,15 +1,4 @@
-const l: list<number> = new list<number>;
-println(l is list<number>);
 
-(*
-extension example for function f(): void {
-    <# test code #>
-}
-
-f();
-*)
-
-(*
 function isOdd(n: number): string {
     if (n <= 0) {
         return "n must be positive";
@@ -22,6 +11,22 @@ function isOdd(n: number): string {
     }
 }
 
+println(isOdd(4));
+
+const user: struct<name: string, age: number> = new struct<name: string, age: number>;
+
+user.name = "Bob";
+user.age = 20;
+
+println(user);
+
+const l: list<number> = new list<number>;
+append(l, 1);
+append(l, 2);
+append(l, 3);
+println(l);
+
+(*
 var x: nullable<number> = null;
 println(x);
 x = 3;
