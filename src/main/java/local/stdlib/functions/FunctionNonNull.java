@@ -32,7 +32,7 @@ public class FunctionNonNull extends Function1 {
         if (arg1 instanceof RTNullableValue) {
             return ((RTNullableValue) arg1).getValue();
         } else {
-            throw new FunctionBuiltInException(getName(), "Argument must be nullable");
+            return arg1;
         }
     }
 
@@ -48,7 +48,7 @@ public class FunctionNonNull extends Function1 {
 
     @Override
     public List<Type> getFormalArgsType() {
-        return List.of(new NullableType(new AnyType()));
+        return List.of(new AnyType());
     }
 
 }
