@@ -38,7 +38,7 @@
 
 `keys(struct<*>): list<string>` - get field names of structure as list.
 
-`has(<structure>, <field>)` - check existing field (as string) in structure.
+`hasField(struct<*>, string): boolean` - check existing field (as string) in structure.
 
-`get(<structure>, <field>)` - get value of field from structure.
+`getValueOfField(struct<*>, string): nullable<anytype>` - get value of field from structure.
 

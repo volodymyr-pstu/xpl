@@ -34,7 +34,7 @@ public class FunctionAppend extends Function2 {
                 throw new FunctionBuiltInException(getName(), "Type of the second argument must be the same as an array type");
             }
         } else {
-            throw new FunctionBuiltInException(getName(), "First argument must be an array");
+            throw new FunctionBuiltInException(getName(), "First argument must be a list");
         }
         return new RTNothingValue();
     }

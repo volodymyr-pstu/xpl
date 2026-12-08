@@ -19,7 +19,7 @@ public class FunctionIsNull extends Function1 {
         this.libraryPrefix = libraryPrefix;
     }
 
-    public FunctionIsNull(TypeChecker typeChecker) {
+    public FunctionIsNull() {
         this("");
     }
 

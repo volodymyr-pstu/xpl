@@ -8,11 +8,16 @@ import java.util.*;
 public class RTStructValue extends RTValue {
 
     private final List<StructField> fields;
+    private final Set<String> fieldNames;
     private Map<String, RTValue> fieldsAndValues = new HashMap<>();
 
     public RTStructValue(StructType structType) {
         super(structType);
         this.fields = structType.getFields();
+        this.fieldNames = new HashSet<>();
+        for (StructField field : fields) {
+            fieldNames.add(field.getName());
+        }
     }
 
     public RTValue getValue(String name) {
@@ -21,6 +26,10 @@ public class RTStructValue extends RTValue {
 
     public void setValue(String name, RTValue value) {
         fieldsAndValues.put(name, value);
+    }
+
+    public boolean hasField(String fieldName) {
+        return fieldNames.contains(fieldName);
     }
 
     @Override
