@@ -20,15 +20,13 @@
 
 `asString(anytype): string` - return current value as string.
 
-`asNumber(anytype): boolean` - return current value as number.
+`asNumber(anytype): number` - return current value as number.
 
 `asBoolean(anytype): boolean` - return current value as boolean.
 
-`asStruct(anytype): boolean` - return current value as struct<*>.
+`asStruct(anytype): struct<*>` - return current value as struct<*>.
 
-`asList(anytype): boolean` - return current value as list<anytype>.
-
-`unpack(nullable<anytype>): anytype` - return actual value of nullable.
+`asList(anytype): list<anytype>` - return current value as list<anytype>.
 
 `length(list<anytype>): number` - get length of a list.
 

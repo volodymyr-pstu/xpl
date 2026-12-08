@@ -1,4 +1,10 @@
+extension example for function f(): void {
+    <# test code #>
+}
 
+f();
+
+(*
 function isOdd(n: number): string {
     if (n <= 0) {
         return "n must be positive";
@@ -25,6 +31,7 @@ append(l, 1);
 append(l, 2);
 append(l, 3);
 println(l);
+*)
 
 (*
 var x: nullable<number> = null;
