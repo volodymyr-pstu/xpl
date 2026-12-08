@@ -128,7 +128,6 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
         final ExpressionNode expressionNode = node.getCallee();
         if (expressionNode instanceof  IdentifierNode) {
             final Symbol symbol = ((IdentifierNode) expressionNode).getSymbol();
-            // TODO: Implement external functions
             if (symbol instanceof FunctionSymbol) {
                 final FunctionSymbol functionSymbol = (FunctionSymbol) symbol;
                 final List<Symbol> functionArgs = functionSymbol.getArguments();
