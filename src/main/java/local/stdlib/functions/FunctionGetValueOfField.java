@@ -14,7 +14,7 @@ public class FunctionGetValueOfField extends Function2 {
         this.libraryPrefix = libraryPrefix;
     }
 
-    public FunctionGetValueOfField(TypeChecker typeChecker) {
+    public FunctionGetValueOfField() {
         this("");
     }
 

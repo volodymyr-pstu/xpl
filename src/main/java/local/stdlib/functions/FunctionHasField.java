@@ -15,7 +15,7 @@ public class FunctionHasField extends Function2 {
         this.libraryPrefix = libraryPrefix;
     }
 
-    public FunctionHasField(TypeChecker typeChecker) {
+    public FunctionHasField() {
         this("");
     }
 

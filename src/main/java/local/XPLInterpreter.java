@@ -98,7 +98,7 @@ public class XPLInterpreter {
             final TypeCheckerVisitor typeCheckerVisitor = new TypeCheckerVisitor(typeChecker);
             program.visit(typeCheckerVisitor);
             // Run tree-based interpreter
-            final InterpreterVisitor interpreterVisitor = new InterpreterVisitor(typeChecker, extensions);
+            final InterpreterVisitor interpreterVisitor = new InterpreterVisitor(extensions);
             final RuntimeEnvironment globalEnvironment = new RuntimeEnvironment();
             for (XPLLibrary library : libraries.values()) {
                 globalEnvironment.registerBuiltinFunctions(library.getFunctions());

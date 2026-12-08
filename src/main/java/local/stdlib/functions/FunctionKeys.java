@@ -15,7 +15,7 @@ public class FunctionKeys extends Function1 {
         this.libraryPrefix = libraryPrefix;
     }
 
-    public FunctionKeys(TypeChecker typeChecker) {
+    public FunctionKeys() {
         this("");
     }
 

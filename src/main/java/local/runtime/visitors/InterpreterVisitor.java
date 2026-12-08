@@ -18,12 +18,10 @@ import java.util.Map;
 
 public class InterpreterVisitor implements RuntimeVisitor {
 
-    private final TypeChecker typeChecker;
     private RuntimeEnvironment globalEnvironment;
     private final Map<String, XPLExtension> extensions;
 
-    public InterpreterVisitor(TypeChecker typeChecker, Map<String, XPLExtension> extensions) {
-        this.typeChecker = typeChecker;
+    public InterpreterVisitor(Map<String, XPLExtension> extensions) {
         this.extensions = extensions;
     }
 
