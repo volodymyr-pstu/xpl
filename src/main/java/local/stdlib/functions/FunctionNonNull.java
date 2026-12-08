@@ -48,7 +48,7 @@ public class FunctionNonNull extends Function1 {
 
     @Override
     public List<Type> getFormalArgsType() {
-        return List.of(new AnyType());
+        return List.of(new NullableType(new AnyType()));
     }
 
 }
