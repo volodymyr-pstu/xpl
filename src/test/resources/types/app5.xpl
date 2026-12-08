@@ -1,3 +1,4 @@
 const l: list<string> = new list<string>;
+append(l, "abc");
 
-test(l is list<string>, "l is list<string>");
+test(isString(l[0]), "l[0] is string");

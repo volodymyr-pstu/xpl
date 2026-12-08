@@ -8,6 +8,28 @@
 
 `isNull(anytype): boolean` - check if current value is null.
 
+`isString(anytype): boolean` - check if current value is string.
+
+`isNumber(anytype): boolean` - check if current value is number.
+
+`isBoolean(anytype): boolean` - check if current value is boolean.
+
+`isStruct(anytype): boolean` - check if current value is struct.
+
+`isList(anytype): boolean` - check if current value is list.
+
+`asString(anytype): string` - return current value as string.
+
+`asNumber(anytype): boolean` - return current value as number.
+
+`asBoolean(anytype): boolean` - return current value as boolean.
+
+`asStruct(anytype): boolean` - return current value as struct<*>.
+
+`asList(anytype): boolean` - return current value as list<anytype>.
+
+`unpack(nullable<anytype>): anytype` - return actual value of nullable.
+
 `length(list<anytype>): number` - get length of a list.
 
 `print(anytype): void` - print a value.
@@ -15,8 +37,6 @@
 `println(anytype): void` - print a value with new line at the end.
 
 `test(boolean, string): void` - if `<value>` is `false` then return a `<message>` as an exception. If `<value>` is `true` does not do anything.
-
-`typeValue(anytype): string` - get type of value as string.
 
 `keys(struct<*>): list<string>` - get field names of structure as list.
 

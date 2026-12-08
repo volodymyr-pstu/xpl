@@ -1,3 +1,3 @@
-const n: nullable<number> = 7;
+const l: nullable<list<number>> = new list<number>;
 
-test(equals(isNull(n), false), "n is not null");
+test(isList(l), "n is list");

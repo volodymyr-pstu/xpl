@@ -306,19 +306,7 @@ public class Parser {
             moveToNextToken();
             return new UnaryOperationNode(operator, parseUnaryExpression());
         }
-        return parseTypeExpression();
-    }
-
-    private ExpressionNode parseTypeExpression() {
-        final ExpressionNode expression = parseCallExpression();
-
-        if ((isCurrentToken(TokenType.IS)) || (isCurrentToken(TokenType.AS))) {
-            final TypeOperator operator = isCurrentToken(TokenType.IS) ? TypeOperator.IS : TypeOperator.AS;
-            moveToNextToken();
-            return new TypeOperationNode(operator, expression, parseType());
-        }
-
-        return expression;
+        return parseCallExpression();
     }
 
     private ExpressionNode parseCallExpression() {

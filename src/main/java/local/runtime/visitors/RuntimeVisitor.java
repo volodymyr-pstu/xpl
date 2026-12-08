@@ -27,7 +27,6 @@ public interface RuntimeVisitor {
     RTValue visit(RuntimeEnvironment environment, StringLiteralNode node);
     RTValue visit(RuntimeEnvironment environment, StructFieldAccessNode node);
     RTValue visit(RuntimeEnvironment environment, TernaryOperatorNode node);
-    RTValue visit(RuntimeEnvironment environment, TypeOperationNode node);
     RTValue visit(RuntimeEnvironment environment, UnaryOperationNode node);
     RTValue visit(RuntimeEnvironment environment, VariableDefinitionNode node);
     RTValue visit(RuntimeEnvironment environment, WhileNode node);

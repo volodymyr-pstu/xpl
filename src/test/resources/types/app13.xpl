@@ -1,3 +1,3 @@
-const l: list<number> = new list<number>;
+const s: struct<name: string, age: number> = new struct<name: string, age: number>;
 
-test(equals(typeValue(l), "list<number>"), "n is list<number>");
+test(isStruct(s), "struct<name: string, age: number>");

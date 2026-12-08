@@ -52,8 +52,6 @@ public enum TokenType {
     ANYTYPE,
     COMMA,
     EXT_BODY,
-    AS,
-    IS,
     NULLABLE,
     NOTHING,
     BREAK,

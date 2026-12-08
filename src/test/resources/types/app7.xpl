@@ -1,3 +1,3 @@
-const nullNumber: nullable<number> = null;
+const nullStruct: nullable<struct<x: number, y: number>> = null;
 
-test(nullNumber is nullable<number>, "nullNumber is nullable<number>");
+test(isNull(nullStruct), "nullStruct is null");

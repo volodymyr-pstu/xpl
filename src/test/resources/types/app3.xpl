@@ -1,3 +1,3 @@
 const b: boolean = false;
 
-test(b is boolean, "b is boolean");
+test(isBoolean(b), "b is boolean");

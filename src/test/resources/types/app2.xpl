@@ -1,3 +1,3 @@
 const s: string = "abc";
 
-test(s is string, "s is string");
+test(isString(s), "s is string");

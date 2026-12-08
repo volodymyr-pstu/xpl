@@ -138,10 +138,6 @@ public class SymbolTablePopulatingVisitor implements BaseVisitor {
     }
 
     @Override
-    public void visit(TypeOperationNode node) {
-    }
-
-    @Override
     public void visit(UnaryOperationNode node) {
     }
 

@@ -25,7 +25,6 @@ public interface BaseVisitor {
     void visit(StringLiteralNode node);
     void visit(StructFieldAccessNode node);
     void visit(TernaryOperatorNode node);
-    void visit(TypeOperationNode node);
     void visit(UnaryOperationNode node);
     void visit(VariableDefinitionNode node);
     void visit(WhileNode node);

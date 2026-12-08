@@ -313,25 +313,6 @@ public class InterpreterVisitor implements RuntimeVisitor {
     }
 
     @Override
-    public RTValue visit(RuntimeEnvironment environment, TypeOperationNode node) {
-        switch (node.getOperator()) {
-            case IS: {
-                final RTValue value = node.getExpression().visit(environment, this);
-                return new RTBooleanValue(typeChecker.checkEqualityTypes(node.getType(), value.getType()));
-            }
-            case AS: {
-                final RTValue value = node.getExpression().visit(environment, this);
-                if (typeChecker.checkEqualityTypes(node.getType(), value.getType())) {
-                    return value;
-                } else {
-                    throw new InterpreterException("The value '" + value + "' is not of type '" + node.getType() + "'");
-                }
-            }
-        }
-        return null;
-    }
-
-    @Override
     public RTValue visit(RuntimeEnvironment environment, UnaryOperationNode node) {
         switch (node.getOperator()) {
             case NOT: {

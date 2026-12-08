@@ -254,18 +254,6 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
     }
 
     @Override
-    public Type visit(TypeOperationNode node) {
-        final TypeOperator operator = node.getOperator();
-        switch (operator) {
-            case IS:
-                return new BooleanType();
-            case AS:
-                return node.getType();
-        }
-        return null;
-    }
-
-    @Override
     public Type visit(UnaryOperationNode node) {
         Type typeExpression = node.getExpression().visit(this);
 

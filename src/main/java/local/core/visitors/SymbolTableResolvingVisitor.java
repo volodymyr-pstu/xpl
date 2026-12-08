@@ -142,11 +142,6 @@ public class SymbolTableResolvingVisitor implements BaseVisitor {
     }
 
     @Override
-    public void visit(TypeOperationNode node) {
-        node.getExpression().visit(this);
-    }
-
-    @Override
     public void visit(UnaryOperationNode node) {
         node.getExpression().visit(this);
     }

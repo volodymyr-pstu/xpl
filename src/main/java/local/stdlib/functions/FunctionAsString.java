@@ -1,36 +1,39 @@
 package local.stdlib.functions;
 
 import local.core.functions.Function1;
-import local.core.type.*;
+import local.core.type.AnyType;
+import local.core.type.StringType;
+import local.core.type.Type;
 import local.runtime.FunctionBuiltInException;
-import local.runtime.values.*;
+import local.runtime.values.RTStringValue;
+import local.runtime.values.RTValue;
 
 import java.util.List;
 
-public class FunctionTypeValue extends Function1 {
+public class FunctionAsString extends Function1 {
 
     private final String libraryPrefix;
 
-    public FunctionTypeValue(String libraryPrefix) {
+    public FunctionAsString(String libraryPrefix) {
         this.libraryPrefix = libraryPrefix;
     }
 
-    public FunctionTypeValue() {
+    public FunctionAsString() {
         this("");
     }
 
     @Override
     public RTValue call(RTValue arg1) {
-        if (arg1 instanceof RTNullValue) {
-            throw new FunctionBuiltInException(getName(), "Can't detect type of value");
+        if (arg1 instanceof RTStringValue) {
+            return arg1;
+        } else {
+            throw new FunctionBuiltInException(getName(), "Argument must be string");
         }
-
-        return new RTStringValue(arg1.getType().toString());
     }
 
     @Override
     public String getName() {
-        return libraryPrefix + "typeValue";
+        return libraryPrefix + "asString";
     }
 
     @Override

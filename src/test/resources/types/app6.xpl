@@ -1,3 +1,4 @@
 const l: list<boolean> = new list<boolean>;
+append(l, true);
 
-test(l is list<boolean>, "l is list<boolean>");
+test(isBoolean(l[0]), "l[0] is boolean");

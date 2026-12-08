@@ -31,8 +31,6 @@ public class Lexer {
         reservedKeywords.put("else", new Token(TokenType.ELSE));
         reservedKeywords.put("while", new Token(TokenType.WHILE));
         reservedKeywords.put("return", new Token(TokenType.RETURN));
-        reservedKeywords.put("is", new Token(TokenType.IS));
-        reservedKeywords.put("as", new Token(TokenType.AS));
         reservedKeywords.put("true", new Token(TokenType.TRUE));
         reservedKeywords.put("false", new Token(TokenType.FALSE));
         reservedKeywords.put("null", new Token(TokenType.NULL));
