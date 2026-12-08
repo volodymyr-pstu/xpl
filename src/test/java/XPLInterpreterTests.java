@@ -22,11 +22,10 @@ public class XPLInterpreterTests {
 
     @Test
     void testXPLFiles() {
-//        for (String xplFile : fileTests.getFiles()) {
-//            System.out.println("Run test for " + xplFile);
-//            assertTrue(interpreter.interpretFile(xplFile));
-//        }
-        assertTrue(interpreter.interpretFile("./src/test/resources/general/app7.xpl"));
+        for (String xplFile : fileTests.getFiles()) {
+            System.out.println("Run test for " + xplFile);
+            assertTrue(interpreter.interpretFile(xplFile));
+        }
     }
 
 }
