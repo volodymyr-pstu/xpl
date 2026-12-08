@@ -42,3 +42,5 @@
 
 `getValueOfField(struct<*>, string): nullable<anytype>` - get value of field from structure.
 
+`nonNull(nullable<anytype>): anytype` - get nullable value and unpack this value.
+
