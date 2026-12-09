@@ -4,10 +4,20 @@ import local.core.functions.BaseFunction;
 
 import java.util.List;
 
-public interface XPLLibrary {
+public abstract class XPLLibrary {
 
-    String getName();
+    private final String libraryPrefix;
 
-    List<BaseFunction> getFunctions();
+    public XPLLibrary(String libraryPrefix) {
+        this.libraryPrefix = libraryPrefix;
+    }
+
+    public String getLibraryPrefix() {
+        return libraryPrefix;
+    }
+
+    public abstract String getName();
+
+    public abstract List<BaseFunction> getFunctions();
 
 }
