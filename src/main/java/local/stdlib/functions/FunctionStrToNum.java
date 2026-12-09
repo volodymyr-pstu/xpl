@@ -5,7 +5,6 @@ import local.core.type.NullableType;
 import local.core.type.NumberType;
 import local.core.type.StringType;
 import local.core.type.Type;
-import local.runtime.FunctionBuiltInException;
 import local.runtime.values.*;
 
 import java.util.List;
