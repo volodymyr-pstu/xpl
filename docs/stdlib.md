@@ -4,7 +4,7 @@
 
 `equals(anytype, anytype): boolean` - check type and structure of two values. If they same then return `true`, if they aren't the same return `false`.
 
-`isNull(anytype): boolean` - check if current value is null.
+`isNull(nullable<anytype>): boolean` - check if current value is null.
 
 `isString(anytype): boolean` - check if current value is string.
 

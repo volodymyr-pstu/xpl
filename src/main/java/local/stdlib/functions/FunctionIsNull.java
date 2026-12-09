@@ -1,10 +1,7 @@
 package local.stdlib.functions;
 
 import local.core.functions.Function1;
-import local.core.type.AnyType;
-import local.core.type.BooleanType;
-import local.core.type.Type;
-import local.core.type.TypeChecker;
+import local.core.type.*;
 import local.runtime.values.RTBooleanValue;
 import local.runtime.values.RTNullValue;
 import local.runtime.values.RTValue;
@@ -40,7 +37,7 @@ public class FunctionIsNull extends Function1 {
 
     @Override
     public List<Type> getFormalArgsType() {
-        return List.of(new AnyType());
+        return List.of(new NullableType(new AnyType()));
     }
 
 }

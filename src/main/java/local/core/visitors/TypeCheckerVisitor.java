@@ -4,6 +4,7 @@ import local.core.ast.*;
 import local.core.scopes.FunctionSymbol;
 import local.core.scopes.Symbol;
 import local.core.type.*;
+import local.runtime.values.RTBooleanValue;
 import local.runtime.visitors.InterpreterException;
 
 import java.util.List;
@@ -258,12 +259,16 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
 
         switch (node.getOperator()) {
             case NOT: {
-                if (!typeChecker.checkEqualityTypes(typeExpression, new BooleanType())) {
+                if (typeChecker.checkEqualityTypes(typeExpression, new BooleanType())) {
+                    return new BooleanType();
+                } else {
                     throw createTypeMismatchException(node, typeExpression, new BooleanType());
                 }
             }
             case NEG: {
-                if (!typeChecker.checkEqualityTypes(typeExpression, new NumberType())) {
+                if (typeChecker.checkEqualityTypes(typeExpression, new NumberType())) {
+                    return new NumberType();
+                } else {
                     throw createTypeMismatchException(node, typeExpression, new NumberType());
                 }
             }

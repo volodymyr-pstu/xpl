@@ -90,11 +90,7 @@ public class DefaultTypeChecker implements TypeChecker {
             final NullableType nullableTypeRight = (NullableType) srcType;
 
             // It is the 'null' value. Null value does not have nullable type.
-            if ((nullableTypeLeft.getNullableType() != null) && (nullableTypeRight.getNullableType() == null)) {
-                return true;
-            }
-
-            if ((nullableTypeLeft.getNullableType() == null) && (nullableTypeRight.getNullableType() == null)) {
+            if (nullableTypeRight.getNullableType() == null) {
                 return true;
             }
 

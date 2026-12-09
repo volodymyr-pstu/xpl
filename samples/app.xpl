@@ -3,6 +3,7 @@ extension example for function f(): void {
 }
 
 f();
+*)
 
 (*
 function isOdd(n: number): string {

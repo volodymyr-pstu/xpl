@@ -17,7 +17,7 @@ public class NullableType extends Type {
 
     @Override
     public String toString() {
-        return "nullable<" + nullableType + ">";
+        return nullableType == null ? "nullable" : "nullable<" + nullableType + ">";
     }
 
     @Override
@@ -32,7 +32,7 @@ public class NullableType extends Type {
 
         final NullableType type = (NullableType) obj;
 
-        return ((getTypeId() == type.getTypeId()) && (nullableType.equals(type)));
+        return ((getTypeId() == type.getTypeId()) && (nullableType.equals(type.nullableType)));
     }
 
     @Override

@@ -9,4 +9,4 @@ There are types:
 - `struct<field_name_1: T1, field_name_2: T2, field_name_n: Tn>` - structure with defined fields.
 - `struct<*>` - structure with unknown fields. Values of this type must be examined during runtime.
 - `void` - functions return a value of this type . This type has only one value `nothing`.
-- `anytype` - represent value of any type (e.g. `string`, `number` etc.).
+- `anytype` - represent value of any type (e.g. `string`, `number` etc.) but not null.
