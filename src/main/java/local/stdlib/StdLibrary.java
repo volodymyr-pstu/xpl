@@ -45,7 +45,10 @@ public class StdLibrary implements XPLLibrary {
                 new FunctionAsStruct(LIBRARY_PREFIX),
                 new FunctionHasField(LIBRARY_PREFIX),
                 new FunctionGetValueOfField(LIBRARY_PREFIX),
-                new FunctionNonNull(LIBRARY_PREFIX)
+                new FunctionNonNull(LIBRARY_PREFIX),
+                new FunctionNumToStr(LIBRARY_PREFIX),
+                new FunctionStrToNum(LIBRARY_PREFIX),
+                new FunctionConcat(LIBRARY_PREFIX)
         );
     }
 

@@ -42,3 +42,8 @@
 
 `nonNull(nullable<anytype>): anytype` - if a value isn't null return this value.
 
+`concat(string, string): string` - string concatenation.
+
+`numToStr(number): string` - convert number to string.
+
+`strToNum(string): nullable<number>` - convert string to number. If this isn't possible then return null.
