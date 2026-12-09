@@ -6,10 +6,7 @@ import local.core.type.NumberType;
 import local.core.type.StringType;
 import local.core.type.Type;
 import local.runtime.FunctionBuiltInException;
-import local.runtime.values.RTNullableValue;
-import local.runtime.values.RTNumberValue;
-import local.runtime.values.RTStringValue;
-import local.runtime.values.RTValue;
+import local.runtime.values.*;
 
 import java.util.List;
 
@@ -31,7 +28,7 @@ public class FunctionStrToNum extends Function1 {
         try {
             return new RTNullableValue(new RTNumberValue(Double.parseDouble(value)), new NumberType());
         } catch (NumberFormatException e) {
-            throw new FunctionBuiltInException(getName(), "'" + value + "' can't be converted to number");
+            return new RTNullValue();
         }
     }
 
