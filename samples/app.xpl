@@ -1,3 +1,10 @@
+(* Flow extension *)
+extension flow for function execFlow(a: number, b: number, c: number): number {
+    <# (add a, b) -> (pow :result, c) #>
+}
+
+println(execFlow(1, 2, 3));
+
 (* Print string *)
 println("Hello, World!");
 

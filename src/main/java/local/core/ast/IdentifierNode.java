@@ -60,10 +60,16 @@ public class IdentifierNode extends ExpressionNode {
 
     public static class Builder {
 
+        private boolean isConst = false;
         private String name;
 
         public Builder setName(String name) {
             this.name = name;
+            return this;
+        }
+
+        public Builder setConst(boolean isConst) {
+            this.isConst = isConst;
             return this;
         }
 

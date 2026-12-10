@@ -1,6 +1,6 @@
 package local;
 
-import local.extensions.ExampleExtension;
+import local.extensions.flow.FlowExtension;
 import local.stdlib.StdLibrary;
 import local.utils.FilesReader;
 
@@ -16,7 +16,7 @@ public class Main {
 
         XPLInterpreter interpreter = new XPLInterpreter(new FilesReader());
         interpreter.addLibrary(new StdLibrary());
-        interpreter.addExtension(new ExampleExtension());
+        interpreter.addExtension(new FlowExtension());
 
         boolean result = interpreter.interpretFile(args[0]);
 
