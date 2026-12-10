@@ -17,4 +17,12 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    testLogging.showStandardStreams = true
+}
+
+jar {
+    manifest {
+        attributes 'Main-Class': 'local.Main'
+    }
+    archiveFileName.set('xpl.jar')
 }
