@@ -11,12 +11,7 @@ public class DefaultTypeChecker implements TypeChecker {
         }
 
         if (dstType.getTypeId() == TypeId.ANYTYPE) {
-            if (srcType.getTypeId() == TypeId.NULLABLE) {
-                // Assigning null value to anytype isn't possible
-                return ((NullableType) srcType).getNullableType() != null;
-            }
-
-            return true;
+            return srcType.getTypeId() != TypeId.NULLABLE;
         }
 
         if ((dstType.getTypeId() == TypeId.LIST) && (srcType.getTypeId() == TypeId.LIST)) {

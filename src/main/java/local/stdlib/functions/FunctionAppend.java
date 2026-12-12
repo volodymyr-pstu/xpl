@@ -28,10 +28,13 @@ public class FunctionAppend extends Function2 {
         if (arg1 instanceof RTListValue) {
             final RTListValue listValue = (RTListValue) arg1;
             final Type listType = ((ListType) arg1.getType()).getListType();
-            if (typeChecker.checkEqualityTypes(listType, arg2.getType())) {
+            if (listType.getTypeId() == TypeId.ANYTYPE) {
+                throw new FunctionBuiltInException(getName(), "You can't assign value to list<anytype>.");
+            }
+            if (typeChecker.checkAssignableTypes(listType, arg2.getType())) {
                 listValue.addValue(arg2);
             } else {
-                throw new FunctionBuiltInException(getName(), "Type of the second argument must be the same as an array type");
+                throw new FunctionBuiltInException(getName(), "Type of the second argument must be the same as a list type.");
             }
         } else {
             throw new FunctionBuiltInException(getName(), "First argument must be a list");

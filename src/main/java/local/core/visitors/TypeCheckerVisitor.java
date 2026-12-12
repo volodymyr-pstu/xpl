@@ -218,7 +218,7 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
     @Override
     public Type visit(ReturnNode node) {
         Type type = node.getExpression().visit(this);
-        if (typeChecker.checkAssignableTypes(type, functionSymbol.getReturnType())) {
+        if (typeChecker.checkAssignableTypes(functionSymbol.getReturnType(), type)) {
             return type;
         } else {
             throw new TypeCheckerException("Function '" + functionSymbol.getName() + "' can't return value of type " + type);

@@ -23,7 +23,7 @@ public class RTNullableValue extends RTValue {
     }
 
     public RTValue copy() {
-        return new RTNullableValue(value.copy(), type);
+        return new RTNullableValue(value != null ? value.copy() : null, type);
     }
 
     @Override
@@ -41,7 +41,17 @@ public class RTNullableValue extends RTValue {
             return false;
         }
 
-        return value.equals(((RTNullableValue) obj).getValue());
+        RTValue objValue = ((RTNullableValue) obj).getValue();
+
+        if ((value == null) && (objValue == null)) {
+            return true;
+        }
+
+        if ((value != null) && (objValue != null)) {
+            return value.equals(objValue);
+        }
+
+        return false;
     }
 
     @Override
