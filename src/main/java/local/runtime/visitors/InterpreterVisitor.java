@@ -109,13 +109,29 @@ public class InterpreterVisitor implements RuntimeVisitor {
             } break;
             case AND:
             case OR: {
-                final boolean leftBooleanValue = ((RTBooleanValue) leftValue).getValue();
-                final boolean rightBooleanValue = ((RTBooleanValue) rightValue).getValue();
                 switch (operator) {
-                    case AND:
-                        return new RTBooleanValue(leftBooleanValue && rightBooleanValue);
-                    case OR:
-                        return new RTBooleanValue(leftBooleanValue || rightBooleanValue);
+                    case AND: {
+                        final boolean leftBooleanValue = ((RTBooleanValue) leftValue).getValue();
+                        if (!leftBooleanValue) {
+                            return new RTBooleanValue(false);
+                        }
+                        final boolean rightBooleanValue = ((RTBooleanValue) rightValue).getValue();
+                        if (!rightBooleanValue) {
+                            return new RTBooleanValue(false);
+                        }
+                        return new RTBooleanValue(true);
+                    }
+                    case OR: {
+                        final boolean leftBooleanValue = ((RTBooleanValue) leftValue).getValue();
+                        if (leftBooleanValue) {
+                            return new RTBooleanValue(true);
+                        }
+                        final boolean rightBooleanValue = ((RTBooleanValue) rightValue).getValue();
+                        if (rightBooleanValue) {
+                            return new RTBooleanValue(true);
+                        }
+                        return new RTBooleanValue(false);
+                    }
                 }
             } break;
             default:
@@ -253,7 +269,7 @@ public class InterpreterVisitor implements RuntimeVisitor {
 
     @Override
     public RTValue visit(RuntimeEnvironment environment, NullLiteralNode node) {
-        return new RTNullValue();
+        return new RTNullableValue();
     }
 
     @Override
@@ -305,9 +321,11 @@ public class InterpreterVisitor implements RuntimeVisitor {
     public RTValue visit(RuntimeEnvironment environment, TernaryOperatorNode node) {
         final RTValue conditionValue = node.getCondition().visit(environment, this);
         final boolean condition = ((RTBooleanValue) conditionValue).getValue();
-        final RTValue thenValue = node.getThenExpression().visit(environment, this);
-        final RTValue elseValue = node.getElseExpression().visit(environment, this);
-        return condition ? thenValue : elseValue;
+        if (condition) {
+            return node.getThenExpression().visit(environment, this);
+        } else {
+            return node.getElseExpression().visit(environment, this);
+        }
     }
 
     @Override
@@ -377,6 +395,10 @@ public class InterpreterVisitor implements RuntimeVisitor {
             for (StatementNode statement : statements) {
                 statement.visit(newEnvironment, this);
             }
+        } catch (BreakException e) {
+            throw new InterpreterException("You can't use 'break' outside of 'while' loop");
+        } catch (ContinueException e) {
+            throw new InterpreterException("You can't use 'continue' outside of 'while' loop");
         } catch (ReturnException e) {
             return e.getValue();
         }

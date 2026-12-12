@@ -4,7 +4,6 @@ import local.core.ast.*;
 import local.core.scopes.FunctionSymbol;
 import local.core.scopes.Symbol;
 import local.core.type.*;
-import local.runtime.values.RTBooleanValue;
 import local.runtime.visitors.InterpreterException;
 
 import java.util.List;
@@ -12,6 +11,7 @@ import java.util.List;
 public class TypeCheckerVisitor implements BaseTypeVisitor {
 
     private final TypeChecker typeChecker;
+    private FunctionSymbol functionSymbol;
 
     public TypeCheckerVisitor(TypeChecker typeChecker) {
         this.typeChecker = typeChecker;
@@ -94,7 +94,7 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
             case AND:
             case OR: {
                 final Type leftExpressionType = node.getLeftExpression().visit(this);
-                final Type rightExpressionType = node.getLeftExpression().visit(this);
+                final Type rightExpressionType = node.getRightExpression().visit(this);
                 if ((typeChecker.checkEqualityTypes(leftExpressionType, new BooleanType())) &&
                         (typeChecker.checkEqualityTypes(rightExpressionType, new BooleanType()))) {
                     return new BooleanType();
@@ -160,9 +160,11 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
 
     @Override
     public Type visit(FunctionDefinitionNode node) {
+        functionSymbol = (FunctionSymbol) node.getSymbol();
         for (StatementNode statement : node.getStatements()) {
             statement.visit(this);
         }
+        functionSymbol = null;
         return null;
     }
 
@@ -215,7 +217,12 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
 
     @Override
     public Type visit(ReturnNode node) {
-        return node.getExpression().visit(this);
+        Type type = node.getExpression().visit(this);
+        if (typeChecker.checkAssignableTypes(type, functionSymbol.getReturnType())) {
+            return type;
+        } else {
+            throw new TypeCheckerException("Function '" + functionSymbol.getName() + "' can't return value of type " + type);
+        }
     }
 
     @Override
@@ -245,12 +252,40 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
         if (!typeChecker.checkEqualityTypes(conditionType, new BooleanType())) {
             throw createTypeMismatchException(node, conditionType, new BooleanType());
         }
-        final Type thenExpressionType = node.getThenExpression().visit(this);
-        final Type elseExpressionType = node.getElseExpression().visit(this);
+
+        Type thenExpressionType = node.getThenExpression().visit(this);
+        Type elseExpressionType = node.getElseExpression().visit(this);
+        Type returnType = thenExpressionType;
+
+        if ((thenExpressionType.getTypeId() != TypeId.NULLABLE) &&
+                (elseExpressionType.getTypeId() == TypeId.NULLABLE)) {
+            if (((NullableType) elseExpressionType).getNullableType() == null) {
+                elseExpressionType = new NullableType(thenExpressionType);
+            }
+            thenExpressionType = new NullableType(thenExpressionType);
+            returnType = thenExpressionType;
+        } else if ((thenExpressionType.getTypeId() == TypeId.NULLABLE) &&
+                (elseExpressionType.getTypeId() != TypeId.NULLABLE)) {
+            if (((NullableType) thenExpressionType).getNullableType() == null) {
+                thenExpressionType = new NullableType(elseExpressionType);
+            }
+            elseExpressionType = new NullableType(elseExpressionType);
+            returnType = elseExpressionType;
+        } else if ((thenExpressionType.getTypeId() == TypeId.NULLABLE) &&
+                (elseExpressionType.getTypeId() == TypeId.NULLABLE)) {
+            if (((NullableType) thenExpressionType).getNullableType() == null) {
+                thenExpressionType = new NullableType(((NullableType) elseExpressionType).getNullableType());
+                returnType = thenExpressionType;
+            } else if (((NullableType) elseExpressionType).getNullableType() == null) {
+                elseExpressionType = new NullableType(((NullableType) thenExpressionType).getNullableType());
+                returnType = elseExpressionType;
+            }
+        }
+
         if (!typeChecker.checkEqualityTypes(thenExpressionType, elseExpressionType)) {
             throw new TypeCheckerException(thenExpressionType + " and " + elseExpressionType + " are not equal in " + node);
         }
-        return thenExpressionType;
+        return returnType;
     }
 
     @Override

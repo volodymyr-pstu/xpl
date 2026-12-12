@@ -32,7 +32,22 @@ public class NullableType extends Type {
 
         final NullableType type = (NullableType) obj;
 
-        return ((getTypeId() == type.getTypeId()) && (nullableType.equals(type.nullableType)));
+        // nullableType == null means null value. null equals null.
+        if ((nullableType == null) && (type.nullableType == null)) {
+            return true;
+        }
+
+        if ((nullableType != null) && (type.nullableType != null)) {
+            // nullable<nullable<T>> is forbidden
+            if ((nullableType.getTypeId() == TypeId.NULLABLE) ||
+                    (type.nullableType.getTypeId() == TypeId.NULLABLE)) {
+                return false;
+            }
+
+            return nullableType.equals(type.nullableType);
+        } else {
+            return false;
+        }
     }
 
     @Override

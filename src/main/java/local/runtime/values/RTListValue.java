@@ -21,9 +21,7 @@ public class RTListValue extends RTValue {
     }
 
     public void setValue(int i, RTValue value) {
-        if (i < values.size()) {
-            values.set(i, value);
-        }
+        values.set(i, value);
     }
 
     public void addValue(RTValue value) {

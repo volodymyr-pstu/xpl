@@ -5,7 +5,6 @@ import local.core.type.AnyType;
 import local.core.type.NullableType;
 import local.core.type.Type;
 import local.runtime.FunctionBuiltInException;
-import local.runtime.values.RTNullValue;
 import local.runtime.values.RTNullableValue;
 import local.runtime.values.RTValue;
 
@@ -25,12 +24,13 @@ public class FunctionNonNull extends Function1 {
 
     @Override
     public RTValue call(RTValue arg1) {
-        if (arg1 instanceof RTNullValue) {
-            throw new FunctionBuiltInException(getName(), "Argument can't be 'null'");
-        }
-
         if (arg1 instanceof RTNullableValue) {
-            return ((RTNullableValue) arg1).getValue();
+            RTValue value = ((RTNullableValue) arg1).getValue();
+            if (value == null) {
+                throw new FunctionBuiltInException(getName(), "Argument can't be 'null'");
+            } else {
+                return value;
+            }
         } else {
             return arg1;
         }

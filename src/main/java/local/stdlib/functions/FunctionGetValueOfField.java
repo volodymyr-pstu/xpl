@@ -23,7 +23,7 @@ public class FunctionGetValueOfField extends Function2 {
         final RTStructValue structValue = (RTStructValue) arg1;
         final RTStringValue stringValue = (RTStringValue) arg2;
         final RTValue result = structValue.getValue(stringValue.getValue());
-        return result != null ? new RTNullableValue(result, result.getType()) : new RTNullValue();
+        return result != null ? new RTNullableValue(result, result.getType()) : new RTNullableValue();
     }
 
     @Override

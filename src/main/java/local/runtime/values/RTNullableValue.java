@@ -14,6 +14,10 @@ public class RTNullableValue extends RTValue {
         this.value = value;
     }
 
+    public RTNullableValue() {
+        this(null, null);
+    }
+
     public RTValue getValue() {
         return value;
     }
@@ -24,7 +28,7 @@ public class RTNullableValue extends RTValue {
 
     @Override
     public String toString() {
-        return value.toString();
+        return String.valueOf(value);
     }
 
     @Override
@@ -37,7 +41,7 @@ public class RTNullableValue extends RTValue {
             return false;
         }
 
-        return value.equals(obj);
+        return value.equals(((RTNullableValue) obj).getValue());
     }
 
     @Override

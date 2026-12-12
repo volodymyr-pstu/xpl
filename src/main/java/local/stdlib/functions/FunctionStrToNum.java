@@ -27,7 +27,7 @@ public class FunctionStrToNum extends Function1 {
         try {
             return new RTNullableValue(new RTNumberValue(Double.parseDouble(value)), new NumberType());
         } catch (NumberFormatException e) {
-            return new RTNullValue();
+            return new RTNullableValue();
         }
     }
 

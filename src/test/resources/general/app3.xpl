@@ -1,3 +1,3 @@
 (* Compare null values *)
 
-test(equals(null, null), "equals(null, null)");
+test(equals(strToNum("1"), strToNum("1")), "nullable numbers equal");

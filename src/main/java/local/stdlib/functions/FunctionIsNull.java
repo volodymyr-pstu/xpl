@@ -3,7 +3,7 @@ package local.stdlib.functions;
 import local.core.functions.Function1;
 import local.core.type.*;
 import local.runtime.values.RTBooleanValue;
-import local.runtime.values.RTNullValue;
+import local.runtime.values.RTNullableValue;
 import local.runtime.values.RTValue;
 
 import java.util.List;
@@ -22,7 +22,11 @@ public class FunctionIsNull extends Function1 {
 
     @Override
     public RTValue call(RTValue arg1) {
-        return new RTBooleanValue(arg1 instanceof RTNullValue);
+        if (arg1 instanceof RTNullableValue) {
+            return new RTBooleanValue(((RTNullableValue) arg1).getValue() == null);
+        } else {
+            return new RTBooleanValue(false);
+        }
     }
 
     @Override

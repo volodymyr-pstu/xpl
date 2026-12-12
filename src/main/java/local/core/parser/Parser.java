@@ -13,6 +13,8 @@ public class Parser {
     private final Map<String, XPLExtension> extensions = new HashMap<>();
     private Token currentToken;
     private Iterator<Token> iterator;
+    private boolean insideLoop = false;
+    private boolean insideFunction = false;
 
     public void registerExtension(XPLExtension extension) {
         extensions.put(extension.getName(), extension);
@@ -80,7 +82,9 @@ public class Parser {
         match(TokenType.COLON);
         final Type type = parseType();
         match(TokenType.L_BRACE);
+        insideFunction = true;
         final List<StatementNode> statements = parseFunctionBody();
+        insideFunction = false;
         match(TokenType.R_BRACE);
         return new FunctionDefinitionNode(null, name, args, type, statements);
     }
@@ -90,11 +94,10 @@ public class Parser {
 
         while (!isCurrentToken(TokenType.R_PARENTHESE)) {
             final IdentifierNode id = new IdentifierNode(match(TokenType.ID).getValue());
-            Type type = null;
-            if  (isCurrentToken(TokenType.COLON)) {
-                moveToNextToken();
-                type = parseType();
-            }
+
+            match(TokenType.COLON);
+
+            final Type type = parseType();
 
             args.add(new FunctionArgument(id, type));
 
@@ -161,7 +164,9 @@ public class Parser {
         match(TokenType.L_PARENTHESE);
         final ExpressionNode condition = parseAssignmentExpression();
         match(TokenType.R_PARENTHESE);
+        insideLoop = true;
         final StatementNode statement = parseStatement();
+        insideLoop = false;
         return new WhileNode(condition, statement);
     }
 
@@ -177,6 +182,9 @@ public class Parser {
 
     private StatementNode parseReturn() {
         match(TokenType.RETURN);
+        if (!insideFunction) {
+            throw createParserException("return must be used inside a function");
+        }
         final ExpressionNode expression = parseAssignmentExpression();
         match(TokenType.SEMICOLON);
         return new ReturnNode(expression);
@@ -184,12 +192,18 @@ public class Parser {
 
     private StatementNode parseBreak() {
         match(TokenType.BREAK);
+        if (!insideLoop) {
+            throw createParserException("break must be used inside a loop");
+        }
         match(TokenType.SEMICOLON);
         return new BreakNode();
     }
 
     private StatementNode parseContinue() {
         match(TokenType.CONTINUE);
+        if (!insideLoop) {
+            throw createParserException("break must be used inside a loop");
+        }
         match(TokenType.SEMICOLON);
         return new ContinueNode();
     }
@@ -386,6 +400,9 @@ public class Parser {
             match(TokenType.LESS);
             final Type type = parseType();
             match(TokenType.GREATER);
+            if (type instanceof NullableType) {
+                throw createParserException("It is not possible to create nullable<nullable<...>>");
+            }
             return new NullableType(type);
         }
 
@@ -447,11 +464,10 @@ public class Parser {
 
         while (!isCurrentToken(TokenType.GREATER)) {
             final String id = match(TokenType.ID).getValue();
-            Type type = null;
-            if  (isCurrentToken(TokenType.COLON)) {
-                moveToNextToken();
-                type = parseType();
-            }
+
+            match(TokenType.COLON);
+
+            final Type type = parseType();
 
             fields.add(new StructField(id, type));
 

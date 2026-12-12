@@ -11,6 +11,11 @@ public class DefaultTypeChecker implements TypeChecker {
         }
 
         if (dstType.getTypeId() == TypeId.ANYTYPE) {
+            if (srcType.getTypeId() == TypeId.NULLABLE) {
+                // Assigning null value to anytype isn't possible
+                return ((NullableType) srcType).getNullableType() != null;
+            }
+
             return true;
         }
 
@@ -23,6 +28,11 @@ public class DefaultTypeChecker implements TypeChecker {
         if ((dstType.getTypeId() == TypeId.NULLABLE) && (srcType.getTypeId() == TypeId.NULLABLE)) {
             final NullableType nullableTypeLeft = (NullableType) dstType;
             final NullableType nullableTypeRight = (NullableType) srcType;
+
+            // Can't assign a value to a null value.
+            if (nullableTypeLeft.getNullableType() == null) {
+                return true;
+            }
 
             // nullable<nullable<T>> is forbidden
             if (nullableTypeLeft.getNullableType().getTypeId() == TypeId.NULLABLE) {
@@ -83,22 +93,6 @@ public class DefaultTypeChecker implements TypeChecker {
     public boolean checkEqualityTypes(Type dstType, Type srcType) {
         if ((dstType == null) || (srcType == null)) {
             return false;
-        }
-
-        if ((dstType.getTypeId() == TypeId.NULLABLE) && (srcType.getTypeId() == TypeId.NULLABLE)) {
-            final NullableType nullableTypeLeft = (NullableType) dstType;
-            final NullableType nullableTypeRight = (NullableType) srcType;
-
-            // It is the 'null' value. Null value does not have nullable type.
-            if (nullableTypeRight.getNullableType() == null) {
-                return true;
-            }
-
-            // nullable<nullable<T>> is forbidden
-            if (((nullableTypeLeft.getNullableType() != null) && (nullableTypeLeft.getNullableType().getTypeId() == TypeId.NULLABLE)) ||
-                    ((nullableTypeRight.getNullableType() != null) && (nullableTypeRight.getNullableType().getTypeId() == TypeId.NULLABLE))) {
-                return false;
-            }
         }
 
         return dstType.equals(srcType);
