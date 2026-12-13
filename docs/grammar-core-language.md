@@ -15,7 +15,7 @@ FUNCTION-DEFINITION ::= function IDENTIFIER '(' [ FORMAL-ARGS ] ')' ':' TYPE '{'
 
 EXTENSION-FUNCTION-DEFINITION = extension IDENTIFIER for function IDENTIFIER '(' [ FORMAL-ARGS ] ')' ':' TYPE '{' '<' '#' any characters '#' '>' '}'
 
-STATEMENT ::= IF-STATEMENT | WHILE-STATEMENT | BLOCK-STATEMENT | RETURN-STATEMENT | ASSIGNMENT-STATEMENT | VARIABLE-DEFINITION
+STATEMENT ::= VARIABLE-DEFINITION | IF-STATEMENT | WHILE-STATEMENT | BLOCK-STATEMENT | RETURN-STATEMENT | BREAK-STATEMENT | CONTINUE-STATEMENT | ASSIGNMENT-STATEMENT
 
 IF-STATEMENT ::= if '(' ASSIGNMENT-EXPRESSION ')' STATEMENT [ else STATEMENT ]
 
@@ -63,7 +63,7 @@ NUMBER-LITERAL ::= NUMBER '.' { NUMBER }
 
 STRING-LITERAL ::= '"' { STRING-CHARACTER } '"'
 
-TYPE ::= ( string | number | boolean | list '<' TYPE '>' '[' * ']' | struct '<' ( IDENTIFIER: TYPE { ',' IDENTIFIER: TYPE } ) | '*' '>' | anytype | nullable '<' TYPE '>' | void )
+TYPE ::= ( string | number | boolean | list '<' TYPE '>' | struct '<' ( IDENTIFIER: TYPE { ',' IDENTIFIER: TYPE } ) | '*' '>' | anytype | nullable '<' TYPE '>' | void )
 
 IDENTIFIER ::= ( _ | LETTER ) ( _ | LETTER | DIGIT )*
 

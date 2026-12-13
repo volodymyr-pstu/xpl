@@ -31,7 +31,15 @@ public class Parser {
         final List<StatementNode> statements = new ArrayList<>();
 
         while (!isCurrentToken(TokenType.EOF)) {
-            statements.add(parseStatement());
+             if (isCurrentToken(TokenType.FUNCTION)) {
+                 statements.add(parseFunctionDefinition());
+             } else if (isCurrentToken(TokenType.EXTENSION)) {
+                 statements.add(parseExtFunctionDefinition());
+             } else if ((isCurrentToken(TokenType.VAR)) || (isCurrentToken(TokenType.CONST))) {
+                 statements.add(parseVariableDefinition());
+             } else {
+                 statements.add(parseStatement());
+             }
         }
 
         return new ProgramNode(statements);
@@ -40,8 +48,6 @@ public class Parser {
     private StatementNode parseStatement() {
         if ((isCurrentToken(TokenType.VAR)) || (isCurrentToken(TokenType.CONST))) {
             return parseVariableDefinition();
-        } else if (isCurrentToken(TokenType.FUNCTION)) {
-            return parseFunctionDefinition();
         } else if (isCurrentToken(TokenType.IF)) {
             return parseIf();
         } else if (isCurrentToken(TokenType.WHILE)) {
@@ -54,8 +60,6 @@ public class Parser {
             return parseBreak();
         } else if (isCurrentToken(TokenType.CONTINUE)) {
             return parseContinue();
-        } else if (isCurrentToken(TokenType.EXTENSION)) {
-            return parseExtFunctionDefinition();
         } else {
             return parseAssignmentStatement();
         }
@@ -461,9 +465,16 @@ public class Parser {
         }
 
         final List<StructField> fields = new LinkedList<>();
+        final Set<String> fieldNames = new HashSet<>();
 
         while (!isCurrentToken(TokenType.GREATER)) {
             final String id = match(TokenType.ID).getValue();
+
+            if (fieldNames.contains(id)) {
+                throw createParserException("Structure can't have two fields with the same name. The field '" + id + "' is already exist!");
+            } else {
+                fieldNames.add(id);
+            }
 
             match(TokenType.COLON);
 

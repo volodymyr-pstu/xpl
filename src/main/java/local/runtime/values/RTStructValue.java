@@ -37,7 +37,9 @@ public class RTStructValue extends RTValue {
         final Map<String, RTValue> newFieldsAndValues = new HashMap<>();
 
         for (StructField field : fields) {
-            newFieldsAndValues.put(field.getName(), fieldsAndValues.get(field.getName()).copy());
+            if (fieldsAndValues.containsKey(field.getName())) {
+                newFieldsAndValues.put(field.getName(), fieldsAndValues.get(field.getName()).copy());
+            }
         }
 
         RTStructValue newStructure = new RTStructValue((StructType) type);
