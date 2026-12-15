@@ -157,4 +157,10 @@ public class SymbolTableResolvingVisitor implements BaseVisitor {
         node.getStatement().visit(this);
     }
 
+    @Override
+    public void visit(AppendExpressionNode node) {
+        node.getLeftExpression().visit(this);
+        node.getRightExpression().visit(this);
+    }
+
 }

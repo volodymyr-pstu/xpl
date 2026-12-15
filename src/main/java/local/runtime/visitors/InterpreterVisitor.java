@@ -50,7 +50,7 @@ public class InterpreterVisitor implements RuntimeVisitor {
             final RTValue struct = structFieldAccessNode.getStruct().visit(environment, this);
             ((RTStructValue) struct).setValue(identifierNode.getName(), rightValue);
         } else {
-            throw new InterpreterException(leftExpression + " is not lvalue");
+            throw new InterpreterException(leftExpression + " is not an lvalue");
         }
 
         return rightValue;
@@ -371,6 +371,14 @@ public class InterpreterVisitor implements RuntimeVisitor {
         }
 
         return null;
+    }
+
+    @Override
+    public RTValue visit(RuntimeEnvironment environment, AppendExpressionNode node) {
+        final RTValue list = node.getLeftExpression().visit(environment, this);
+        final RTValue value = node.getRightExpression().visit(environment, this);
+        ((RTListValue) list).addValue(value);
+        return list;
     }
 
     private RTValue callBuiltinFunction(BaseFunction function, List<RTValue> args) {

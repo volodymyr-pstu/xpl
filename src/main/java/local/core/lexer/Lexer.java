@@ -124,6 +124,9 @@ public class Lexer {
                 if (isCurrentChar('=')) {
                     tokens.add(new Token(TokenType.LESS_EQ));
                     moveToNextChar();
+                } else if (isCurrentChar('-')) {
+                    tokens.add(new Token(TokenType.APPEND));
+                    moveToNextChar();
                 } else if (isCurrentChar('#')) {
                     moveToNextChar();
                     final StringBuilder lexeme = new StringBuilder();

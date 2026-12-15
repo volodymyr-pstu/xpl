@@ -1,7 +1,5 @@
 ## Bult-in functions
 
-`append(list<anytype>, anytype): void` - append a value to the end of a list.
-
 `equals(anytype, anytype): boolean` - check type and structure of two values. If they same then return `true`, if they aren't the same return `false`.
 
 `isNull(nullable<anytype>): boolean` - check if current value is null.

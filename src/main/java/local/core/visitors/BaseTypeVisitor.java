@@ -29,5 +29,6 @@ public interface BaseTypeVisitor {
     Type visit(UnaryOperationNode node);
     Type visit(VariableDefinitionNode node);
     Type visit(WhileNode node);
+    Type visit(AppendExpressionNode node);
 
 }

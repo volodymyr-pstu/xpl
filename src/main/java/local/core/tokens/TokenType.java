@@ -57,6 +57,7 @@ public enum TokenType {
     BREAK,
     CONTINUE,
     NEW,
+    APPEND,
     EOF
 
 }

@@ -28,5 +28,6 @@ public interface BaseVisitor {
     void visit(UnaryOperationNode node);
     void visit(VariableDefinitionNode node);
     void visit(WhileNode node);
+    void visit(AppendExpressionNode node);
 
 }

@@ -219,10 +219,19 @@ public class Parser {
     }
 
     private ExpressionNode parseAssignmentExpression() {
-        final ExpressionNode leftExpression = parseTernaryExpression();
+        final ExpressionNode leftExpression = parseAppend();
         if (isCurrentToken(TokenType.ASSIGN)) {
             moveToNextToken();
             return new AssignmentExpressionNode(leftExpression, parseTernaryExpression());
+        }
+        return leftExpression;
+    }
+
+    private ExpressionNode parseAppend() {
+        ExpressionNode leftExpression = parseTernaryExpression();
+        while (isCurrentToken(TokenType.APPEND)) {
+            moveToNextToken();
+            leftExpression = new AppendExpressionNode(leftExpression, parseTernaryExpression());
         }
         return leftExpression;
     }

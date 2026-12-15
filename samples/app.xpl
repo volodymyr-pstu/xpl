@@ -32,11 +32,7 @@ user.age = 20;
 println(user);
 
 (* List of numbers *)
-const l: list<number> = new list<number>;
-
-append(l, 1);
-append(l, 2);
-append(l, 3);
+const l: list<number> = new list<number> <- 1 <- 2 <- 3;
 
 println(l);
 

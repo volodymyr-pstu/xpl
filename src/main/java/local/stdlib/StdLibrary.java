@@ -25,7 +25,6 @@ public class StdLibrary extends XPLLibrary {
     @Override
     public List<BaseFunction> getFunctions() {
         return List.of(
-                new FunctionAppend(getLibraryPrefix(), typeChecker),
                 new FunctionLength(getLibraryPrefix()),
                 new FunctionPrint(getLibraryPrefix()),
                 new FunctionPrintln(getLibraryPrefix()),

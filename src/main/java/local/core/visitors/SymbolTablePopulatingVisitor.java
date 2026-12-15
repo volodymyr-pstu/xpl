@@ -154,4 +154,8 @@ public class SymbolTablePopulatingVisitor implements BaseVisitor {
         node.getStatement().visit(this);
     }
 
+    @Override
+    public void visit(AppendExpressionNode node) {
+    }
+
 }

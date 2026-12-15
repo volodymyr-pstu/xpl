@@ -23,11 +23,11 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
         Type indexType = node.getIndex().visit(this);
         if (listType instanceof ListType) {
             if (!typeChecker.checkEqualityTypes(indexType, new NumberType())) {
-                throw new InterpreterException("Index for an list must be a number");
+                throw new InterpreterException("Index for a list must be a number");
             }
             return ((ListType) listType).getListType();
         } else {
-            throw new TypeCheckerException(node.getList() + " is not an list");
+            throw new TypeCheckerException(node.getList() + " is not a list");
         }
     }
 
@@ -37,13 +37,13 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
         final Type leftExpressionType = leftExpression.visit(this);
         final Type rightExpressionType = node.getRightExpression().visit(this);
         if (leftExpression instanceof ListAccessNode) {
-            Type listType = ((ListAccessNode) leftExpression).visit(this);
-            if (typeChecker.checkEqualityTypes(listType, new AnyType())) {
-                throw new TypeCheckerException("You can't assign a value to an list of anytype");
+            final ListType listType = (ListType) leftExpressionType;
+            if (typeChecker.checkEqualityTypes(listType.getListType(), new AnyType())) {
+                throw new TypeCheckerException("You can't assign a value to a list of anytype");
             }
         }
         if (leftExpression instanceof IdentifierNode) {
-            IdentifierNode variableDefinitionNode = (IdentifierNode) leftExpression.getSymbol().getDefinitionNode();
+            final IdentifierNode variableDefinitionNode = (IdentifierNode) leftExpression.getSymbol().getDefinitionNode();
             if (variableDefinitionNode.isConst()) {
                 throw new TypeCheckerException("You can't assign a value to a constant");
             }
@@ -330,6 +330,26 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
         }
         node.getStatement().visit(this);
         return null;
+    }
+
+    @Override
+    public Type visit(AppendExpressionNode node) {
+        final ExpressionNode leftExpression = node.getLeftExpression();
+        final ExpressionNode rightExpression = node.getRightExpression();
+        final Type leftExpressionType = leftExpression.visit(this);
+        final Type rightExpressionType = rightExpression.visit(this);
+        if (leftExpressionType.getTypeId() == TypeId.LIST) {
+            final Type listType = ((ListType) leftExpressionType).getListType();
+            if (typeChecker.checkEqualityTypes(listType, new AnyType())) {
+                throw new TypeCheckerException("You can't append a value to a list of anytype");
+            }
+            if (!typeChecker.checkAssignableTypes(listType, rightExpressionType)) {
+                throw createTypeMismatchException(node, leftExpressionType, rightExpressionType);
+            }
+            return leftExpressionType;
+        } else {
+            throw new TypeCheckerException("Left operand must be a list => " + node);
+        }
     }
 
     private TypeCheckerException createTypeMismatchException(Node node, Type leftType, Type rightType) {

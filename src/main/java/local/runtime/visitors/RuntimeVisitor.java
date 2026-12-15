@@ -30,5 +30,6 @@ public interface RuntimeVisitor {
     RTValue visit(RuntimeEnvironment environment, UnaryOperationNode node);
     RTValue visit(RuntimeEnvironment environment, VariableDefinitionNode node);
     RTValue visit(RuntimeEnvironment environment, WhileNode node);
+    RTValue visit(RuntimeEnvironment environment, AppendExpressionNode node);
 
 }
