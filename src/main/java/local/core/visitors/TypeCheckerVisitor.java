@@ -33,12 +33,11 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
 
     @Override
     public Type visit(AssignmentExpressionNode node) {
-        ExpressionNode leftExpression = node.getLeftExpression();
+        final ExpressionNode leftExpression = node.getLeftExpression();
         final Type leftExpressionType = leftExpression.visit(this);
         final Type rightExpressionType = node.getRightExpression().visit(this);
         if (leftExpression instanceof ListAccessNode) {
-            final ListType listType = (ListType) leftExpressionType;
-            if (typeChecker.checkEqualityTypes(listType.getListType(), new AnyType())) {
+            if (typeChecker.checkEqualityTypes(leftExpressionType, new AnyType())) {
                 throw new TypeCheckerException("You can't assign a value to a list of anytype");
             }
         }

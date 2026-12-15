@@ -20,9 +20,11 @@ public class InterpreterVisitor implements RuntimeVisitor {
 
     private RuntimeEnvironment globalEnvironment;
     private final Map<String, XPLExtension> extensions;
+    private final TypeChecker typeChecker;
 
-    public InterpreterVisitor(Map<String, XPLExtension> extensions) {
+    public InterpreterVisitor(Map<String, XPLExtension> extensions, TypeChecker typeChecker) {
         this.extensions = extensions;
+        this.typeChecker = typeChecker;
     }
 
     @Override
@@ -376,8 +378,13 @@ public class InterpreterVisitor implements RuntimeVisitor {
     @Override
     public RTValue visit(RuntimeEnvironment environment, AppendExpressionNode node) {
         final RTValue list = node.getLeftExpression().visit(environment, this);
+        final ListType listType = (ListType) list.getType();
         final RTValue value = node.getRightExpression().visit(environment, this);
-        ((RTListValue) list).addValue(value);
+        if (typeChecker.checkEqualityTypes(listType.getListType(), value.getType())) {
+            ((RTListValue) list).addValue(value);
+        } else {
+            throw new InterpreterException("You can't append " + value + " to " + list);
+        }
         return list;
     }
 
