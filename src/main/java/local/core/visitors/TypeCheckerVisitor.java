@@ -343,7 +343,7 @@ public class TypeCheckerVisitor implements BaseTypeVisitor {
                 throw new TypeCheckerException("You can't append a value to a list of anytype");
             }
             if (!typeChecker.checkAssignableTypes(listType, rightExpressionType)) {
-                throw createTypeMismatchException(node, leftExpressionType, rightExpressionType);
+                throw new TypeCheckerException("You can't append " + rightExpressionType + " to " + leftExpressionType);
             }
             return leftExpressionType;
         } else {
